@@ -15,9 +15,9 @@ function rodar(...args: string[]): string {
   assert.equal(r.status, 0, r.stderr); assert.equal(r.stderr, '');
   return r.stdout;
 }
-/** Traz a leitura real para agora, com o processo deste teste no lugar do Claude Code. */
+/** Traz a leitura real para um segundo atrás, com o processo deste teste no lugar do Claude Code. O leitor só aponta quem pediu depois de 400 ms, e uma máquina rápida lê antes disso. */
 function sessaoReal(ate: number) {
-  const ls = leituras.filter((l) => l.caso === 1 && l.epoca - 1797970980860 <= ate), diferenca = Date.now() - ls.at(-1)!.epoca;
+  const ls = leituras.filter((l) => l.caso === 1 && l.epoca - 1797970980860 <= ate), diferenca = Date.now() - 1000 - ls.at(-1)!.epoca;
   for (const l of ls) {
     const b = structuredClone(l.bruto);
     if (typeof b?.timestamp === 'string') b.timestamp = new Date(Date.parse(b.timestamp) + diferenca).toISOString();
