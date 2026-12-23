@@ -1,0 +1,113 @@
+import type { CodigoErro, Idioma } from '@firma/contrato';
+
+export type ProblemaDoTexto = 'vazio' | 'longo' | 'barra' | 'arquivo' | 'protegido';
+
+const pt = {
+  darTarefa: 'Dar tarefa',
+  projeto: 'Projeto',
+  tarefa: 'Tarefa',
+  exemplo: 'Liste os endpoints sem teste',
+  soLe: 'O agente só lê o projeto. Não edita arquivo nem roda comando.',
+  caracteres: (n: string, max: string) => `${n} de ${max} caracteres`,
+  conferir: 'Conferir',
+  cancelar: 'Cancelar',
+  confira: 'Confira antes de dar a tarefa',
+  acesso: 'Acesso',
+  somenteLeitura: 'Somente leitura',
+  teto: 'Teto de gasto',
+  voltar: 'Voltar',
+  enviando: 'Enviando…',
+
+  parar: 'Parar tarefa',
+  pararMesmo: 'Parar esta tarefa? O que ela já leu se perde.',
+  simParar: 'Parar',
+  parando: 'Parando…',
+  continuar: 'Deixar rodando',
+  resposta: 'Resposta',
+  buscando: 'Buscando a resposta…',
+  naoBuscou: 'Não consegui buscar a resposta.',
+  tentarDeNovo: 'Tentar de novo',
+  falhou: 'A tarefa falhou e não deixou resposta.',
+  perdida: 'Esta resposta não está mais guardada.',
+  descartar: 'Descartar resposta',
+  descartarMesmo: 'Descartar esta resposta? Ela não fica guardada.',
+  simDescartar: 'Descartar',
+  tirarDaSala: 'Tirar da sala',
+
+  problema: {
+    vazio: 'Escreva o que você quer saber.',
+    longo: 'O texto passou de 2.000 caracteres. Encurte um pouco.',
+    barra: 'O texto não pode começar com "/": isso abriria um comando salvo no projeto.',
+    arquivo: 'Com "@" só dá para citar arquivo de dentro do projeto. Troque o caminho por um relativo, sem "..".',
+    protegido: 'Arquivo .env não pode ser citado com "@": ele costuma guardar senha.',
+  } satisfies Record<ProblemaDoTexto, string>,
+  erro: {
+    comando_invalido: 'O servidor não aceitou o texto. Reescreva e tente de novo.',
+    nao_autorizado: 'Seu acesso expirou. Abra o endereço novo que está no terminal.',
+    origem_recusada: 'Pedido recusado. Abra a Firma pelo endereço que está no terminal.',
+    nao_encontrado: 'Este projeto não está mais na lista. Confira ~/.firma/projetos.json e abra a Firma de novo.',
+    conflito: 'Esta tarefa já foi parada.',
+    limite: 'Já há duas tarefas rodando. Espere uma terminar ou pare uma delas.',
+    nao_disponivel: 'A Firma está fechando. Abra de novo no terminal e tente outra vez.',
+    falha_interna: 'Não consegui abrir o Claude Code. Confira no terminal se o comando claude funciona.',
+  } satisfies Record<CodigoErro, string>,
+  semResposta: 'A Firma não respondeu. Confira se ela está rodando no terminal e tente de novo.',
+  jaSaiu: 'Esta tarefa já saiu da sala.',
+};
+
+export type TextosDeComando = typeof pt;
+
+const en: TextosDeComando = {
+  darTarefa: 'Give a task',
+  projeto: 'Project',
+  tarefa: 'Task',
+  exemplo: 'List the endpoints without tests',
+  soLe: 'The agent only reads the project. It does not edit files or run commands.',
+  caracteres: (n, max) => `${n} of ${max} characters`,
+  conferir: 'Review',
+  cancelar: 'Cancel',
+  confira: 'Check before giving the task',
+  acesso: 'Access',
+  somenteLeitura: 'Read only',
+  teto: 'Spending limit',
+  voltar: 'Back',
+  enviando: 'Sending…',
+
+  parar: 'Stop task',
+  pararMesmo: 'Stop this task? What it has read so far is lost.',
+  simParar: 'Stop',
+  parando: 'Stopping…',
+  continuar: 'Keep it running',
+  resposta: 'Answer',
+  buscando: 'Getting the answer…',
+  naoBuscou: 'Could not get the answer.',
+  tentarDeNovo: 'Try again',
+  falhou: 'The task failed and left no answer.',
+  perdida: 'This answer is no longer kept.',
+  descartar: 'Discard answer',
+  descartarMesmo: 'Discard this answer? It is not saved anywhere.',
+  simDescartar: 'Discard',
+  tirarDaSala: 'Remove from the room',
+
+  problema: {
+    vazio: 'Write what you want to know.',
+    longo: 'The text is over 2,000 characters. Make it shorter.',
+    barra: 'The text cannot start with "/": that would open a command saved in the project.',
+    arquivo: 'With "@" you can only mention files inside the project. Use a relative path, without "..".',
+    protegido: 'You cannot mention a .env file with "@": it usually holds passwords.',
+  },
+  erro: {
+    comando_invalido: 'The server did not accept the text. Rewrite it and try again.',
+    nao_autorizado: 'Your access expired. Open the new address shown in the terminal.',
+    origem_recusada: 'Request refused. Open Firma from the address shown in the terminal.',
+    nao_encontrado: 'This project is no longer on the list. Check ~/.firma/projetos.json and start Firma again.',
+    conflito: 'This task was already stopped.',
+    limite: 'Two tasks are already running. Wait for one to finish or stop one of them.',
+    nao_disponivel: 'Firma is closing. Start it again in the terminal and retry.',
+    falha_interna: 'Could not open Claude Code. Check in the terminal that the claude command works.',
+  },
+  semResposta: 'Firma did not answer. Check that it is running in the terminal and try again.',
+  jaSaiu: 'This task already left the room.',
+};
+
+export const TEXTOS_DE_COMANDO: Record<Idioma, TextosDeComando> = { pt, en };

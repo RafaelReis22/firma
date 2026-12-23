@@ -1,0 +1,120 @@
+.rodape {
+  grid-area: abrir;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+}
+
+.moldura--cena .rodape {
+  pointer-events: none;
+}
+
+.rodape > * {
+  pointer-events: auto;
+}
+
+.rodape__andar {
+  flex: none;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--raio);
+  background: var(--barra);
+  color: var(--barra-texto);
+}
+
+.rodape__andar:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.abrir {
+  flex: 0 1 440px;
+  min-width: 0;
+  border-radius: var(--raio);
+  background: var(--barra);
+  color: var(--barra-texto);
+}
+
+.abrir > form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+}
+
+.abrir input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+}
+
+.abrir input::placeholder {
+  color: var(--barra-texto);
+  opacity: 1;
+}
+
+.abrir input:focus {
+  outline: 0;
+}
+
+.abrir > form:focus-within {
+  border-radius: var(--raio);
+  outline: 2px solid var(--barra-texto);
+  outline-offset: -2px;
+}
+
+.abrir p {
+  padding: 8px 12px 12px;
+  border-top: 1px solid var(--barra-linha);
+  font-size: 13px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.abrir li {
+  border-top: 1px solid var(--barra-linha);
+}
+
+.abrir li > button {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+
+.abrir li > button:hover {
+  background: rgb(238 241 232 / 14%);
+}
+
+.abrir li > button:focus-visible,
+.rodape__andar:focus-visible {
+  outline-color: var(--barra-texto);
+  outline-offset: -2px;
+}
+
+.moldura--lista .rodape {
+  position: sticky;
+  bottom: 16px;
+  z-index: 1;
+}
+
+.moldura--lista .abrir {
+  background: var(--tinta);
+}
+
+/* Entre o topo e o cartão sobram 300: o campo ganha a linha de baixo inteira. */
+@media (max-width: 1199px) {
+  .moldura--cena[data-cartao] .rodape {
+    flex-wrap: wrap;
+  }
+
+  .moldura--cena[data-cartao] .abrir {
+    flex-basis: 100%;
+    order: 1;
+  }
+}

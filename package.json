@@ -1,0 +1,38 @@
+{
+  "name": "firma",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Escritório 3D para ver seus agentes do Claude Code trabalhando",
+  "author": "Rafael dos Reis",
+  "homepage": "https://rafaelreis22.github.io/firma/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RafaelReis22/firma.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:cena": "npm run dev -w @firma/cena",
+    "build": "npm run build -w @firma/web",
+    "build:demo": "npm run build:demo -w @firma/web",
+    "start": "npm run build && node apps/servidor/src/index.ts",
+    "diagnostico": "node apps/servidor/src/diagnostico.ts",
+    "tipos": "npm run tipos --workspaces --if-present",
+    "test": "vitest run",
+    "test:e2e": "npm run test:e2e -w @firma/web",
+    "verificar": "npm run tipos && npm test && npm run build:demo && node scripts/conferir-demo.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "license": "MIT"
+}

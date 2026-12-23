@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-demo/
+coverage/
+test-results/
+playwright-report/
+.vitest/
+*.tsbuildinfo
+*.log
+.env*
+.DS_Store
+.venv/
+__pycache__/
+*.blend1
+packages/cena/modelos/trabalho/
+packages/cena/modelos/materiais/

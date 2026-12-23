@@ -1,0 +1,14 @@
+{
+  "name": "@firma/contrato",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./fitas/*": "./fitas/*"
+  },
+  "scripts": {
+    "tipos": "tsc -p ."
+  }
+}

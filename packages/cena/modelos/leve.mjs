@@ -1,0 +1,10 @@
+import { createRequire } from 'node:module';
+const r = createRequire(new URL('../package.json', import.meta.url)); const cli = createRequire(r.resolve('@gltf-transform/cli'));
+const { NodeIO, VertexLayout } = cli('@gltf-transform/core'); const { ALL_EXTENSIONS } = cli('@gltf-transform/extensions'); const f = cli('@gltf-transform/functions');
+const { MeshoptSimplifier, MeshoptEncoder } = await import(cli.resolve('meshoptimizer')); await MeshoptSimplifier.ready; await MeshoptEncoder.ready;
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder }).setVertexLayout(VertexLayout.SEPARATE);
+const [e, s, razao] = process.argv.slice(2); const d = await io.read(e);
+const passos = [f.dedup({ keepUniqueNames: true }), f.weld()]; if (+razao < 1) passos.push(f.simplify({ simplifier: MeshoptSimplifier, ratio: +razao, error: 0.002 })); passos.push(f.prune({ keepAttributes: true }), f.meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeTexcoord: 14, quantizeNormal: 10 }));
+await d.transform(...passos); await io.write(s, d);
+const root = d.getRoot(); let t = 0; for (const m of root.listMeshes()) for (const p of m.listPrimitives()) t += (p.getIndices()?.getCount() ?? 0) / 3;
+console.log(s.split('/').pop(), Math.round(t), 'triângulos', root.listNodes().filter((n) => n.getMesh()).map((n) => n.getName()).join(' '));

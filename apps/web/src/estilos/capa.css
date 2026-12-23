@@ -1,0 +1,50 @@
+.capa {
+  display: grid;
+  align-self: start;
+  justify-items: start;
+  gap: 12px;
+  padding: 16px 12px 12px;
+  border-radius: var(--raio);
+  background: var(--barra);
+  color: var(--barra-texto);
+}
+
+.capa :focus-visible {
+  outline-color: var(--barra-texto);
+}
+
+.capa__titulo {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+  text-wrap: balance;
+}
+
+.capa__lista {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--raio);
+  background: var(--barra-texto);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.capa__lista:hover {
+  background: var(--cartao);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.capa__lista > kbd {
+  margin-left: 4px;
+}
+
+.capa__convite {
+  font-weight: 600;
+}
+
+.capa > .palco__capa {
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--raio);
+}

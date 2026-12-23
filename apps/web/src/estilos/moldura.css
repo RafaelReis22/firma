@@ -1,0 +1,135 @@
+.fundo {
+  display: contents;
+}
+
+.palco {
+  position: fixed;
+  inset: 0;
+  transition: filter 600ms;
+}
+
+.palco__capa {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.palco--parado {
+  filter: saturate(0.4);
+}
+
+.moldura--cena {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: 'topo chamada cartao' auto 'painel chamada cartao' minmax(0, 1fr) 'painel abrir cartao' auto / 300px minmax(0, 1fr) 360px;
+  gap: 8px 16px;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.moldura--cena > .fundo > * {
+  pointer-events: auto;
+}
+
+.moldura--cena .chamada {
+  pointer-events: none;
+}
+
+.topo { grid-area: topo; }
+.chamada { grid-area: chamada; }
+.painel,
+.capa { grid-area: painel; }
+.cartao { grid-area: cartao; }
+
+.chamada {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+}
+
+.chamada > * {
+  pointer-events: auto;
+}
+
+.moldura--cena .vazio {
+  grid-area: 1 / 1 / -1 / -1;
+  place-self: center;
+}
+
+@media (max-width: 1199px) {
+  .moldura--cena:not([data-cartao]) {
+    grid-template-columns: 300px minmax(0, 1fr) 0;
+    column-gap: 16px;
+    padding-right: 0;
+  }
+}
+
+.moldura--lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1440px;
+  min-height: 100dvh;
+  margin-inline: auto;
+  padding: 16px;
+}
+
+.moldura--lista .chamada {
+  position: sticky;
+  top: 16px;
+  z-index: 1;
+  justify-items: stretch;
+}
+
+.moldura--lista .chamada > * {
+  max-width: none;
+}
+
+.moldura--lista .chamada:not(:has(.faixa, .aviso)) {
+  position: absolute;
+}
+
+.moldura--lista .painel {
+  flex: 1;
+}
+
+.moldura--lista .vazio {
+  margin: auto;
+}
+
+.moldura--lista > .cartao {
+  position: fixed;
+  inset: 16px max(16px, 50vw - 704px) 16px auto;
+  width: 360px;
+}
+
+@media (min-width: 761px) {
+  .moldura--lista[data-cartao] {
+    padding-right: 392px;
+  }
+}
+
+@media (max-width: 760px) {
+  body:has([data-cartao]) {
+    overflow: hidden;
+  }
+
+  .moldura--lista {
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .moldura--lista .chamada {
+    top: 8px;
+  }
+
+  .moldura--lista > .cartao {
+    inset: 0;
+    z-index: 2;
+    width: auto;
+    padding: 8px;
+    background: rgb(22 33 29 / 60%);
+  }
+}

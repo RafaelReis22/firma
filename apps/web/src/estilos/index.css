@@ -1,0 +1,12 @@
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/martian-mono/standard.css';
+@import './base.css';
+@import './moldura.css';
+@import './topo.css';
+@import './painel.css';
+@import './cartao.css';
+@import './avisos.css';
+@import './capa.css';
+@import './abrir.css';
+@import './daily.css';
+@import './tarefa.css';

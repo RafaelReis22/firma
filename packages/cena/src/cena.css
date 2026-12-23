@@ -1,0 +1,16 @@
+.cena { position: absolute; inset: 0; overflow: hidden; }
+.cena canvas { display: block; touch-action: none; cursor: grab; }
+.cena canvas:active { cursor: grabbing; }
+.cena__etiquetas { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cena__etiquetas button { position: absolute; left: 0; top: 0; pointer-events: auto; border: 0; border-radius: 4px; padding: 3px 7px; font: 600 12px/1.2 'Archivo Variable', Archivo, sans-serif; white-space: nowrap; max-width: 210px; overflow: hidden; text-overflow: ellipsis; cursor: pointer; visibility: hidden; will-change: transform; }
+.cena__nome { background: #fffffff0; color: #1c2a25; }
+.cena__nome--acesa { background: #ffe6b0; }
+.cena__nome--chama { background: #f2a31b; }
+.cena__nome--sel { outline: 2px solid #1746c9; }
+.cena__etiquetas .cena__placa { background: #16211ddb; color: #eef1e8; font-size: 13px; font-weight: 700; padding: 4px 8px; }
+.cena__placa b { display: inline-block; min-width: 16px; margin-left: 6px; padding: 0 4px; border-radius: 8px; background: #ffd38a; color: #1c2a25; text-align: center; }
+.cena__placa--chama b, .cena__etiquetas .cena__placa--chama { background: #f2a31b; color: #1c2a25; }
+.cena__modos { position: absolute; right: 16px; bottom: 16px; display: flex; padding: 3px; border-radius: 6px; background: #edefe6; }
+.cena__modos button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 4px; background: none; color: #1c2a25; font: 600 13px 'Archivo Variable', Archivo, sans-serif; cursor: pointer; }
+.cena__modos button[aria-pressed='true'] { background: #1c2a25; color: #eef1e8; }
+@media (max-width: 1000px) { .cena__modos { bottom: 72px; } }

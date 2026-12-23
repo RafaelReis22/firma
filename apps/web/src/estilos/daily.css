@@ -1,0 +1,98 @@
+.abas {
+  display: flex;
+  gap: 4px;
+}
+
+.abas > button {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--raio);
+  color: var(--tinta-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.abas > button:not([aria-pressed='true']):hover {
+  background: var(--realce);
+}
+
+.abas > [aria-pressed='true'] {
+  background: var(--tinta);
+  color: var(--cartao);
+}
+
+.daily__selo {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--pauta);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.grupo__nada {
+  padding: 4px 12px 12px;
+  color: var(--tinta-2);
+  font-size: 13px;
+}
+
+.linha--daily,
+.moldura--lista .linha--daily {
+  grid-template: 'nome tempo' auto 'frase frase' auto / minmax(0, 1fr) auto;
+}
+
+.linha__frase--travado {
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.passagem {
+  padding: 4px 12px 12px;
+}
+
+.passagem__titulo {
+  font-weight: 600;
+}
+
+.passagem__quando {
+  padding-bottom: 4px;
+  font-size: 13px;
+}
+
+.passagem__quando > .carimbo {
+  margin-right: 8px;
+}
+
+.passagem li + li {
+  border-top: 1px solid var(--pauta);
+}
+
+.passagem__tarefa {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.passagem__tarefa:hover > span:first-child {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.passagem__tarefa > span:last-child {
+  flex: none;
+  color: var(--tinta-2);
+}
+
+.passagem__tarefa > .linha__frase--falha:last-child {
+  color: var(--falha);
+}
+
+@media (max-width: 760px) {
+  .abas > button,
+  .passagem__tarefa {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,210 @@
+.painel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  align-self: start;
+  border-radius: var(--raio);
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+.painel__topo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border-bottom: 1px solid var(--pauta);
+}
+
+.painel__rolagem {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.filtro {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--tinta-2);
+  border-radius: var(--raio);
+  background: transparent;
+  font-size: 13px;
+}
+
+.grupo__titulo {
+  padding: 12px 12px 4px;
+  color: var(--tinta-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.grupo li + li {
+  border-top: 1px solid var(--pauta);
+}
+
+.linha {
+  display: grid;
+  grid-template: 'luz nome tempo' auto '. frase frase' auto / 12px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+}
+
+.linha:hover {
+  background: var(--realce);
+}
+
+.linha:focus-visible {
+  outline-offset: -2px;
+}
+
+.linha > .luz {
+  grid-area: luz;
+  align-self: start;
+  margin-top: 4px;
+}
+
+.linha__nome {
+  grid-area: nome;
+  display: -webkit-box;
+  overflow: hidden;
+  font-weight: 600;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.linha__tempo {
+  grid-area: tempo;
+  color: var(--tinta-2);
+  font-size: 12px;
+}
+
+.linha__tempo.carimbo {
+  color: var(--carimbo);
+}
+
+.linha__frase {
+  grid-area: frase;
+  min-width: 0;
+  color: var(--tinta-2);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.linha__frase--falha {
+  color: var(--falha);
+  font-weight: 600;
+}
+
+.linha__sala {
+  display: none;
+}
+
+.linha--saida {
+  grid-template: 'nome tempo' auto 'frase frase' auto / minmax(0, 1fr) auto;
+  padding-left: 36px;
+}
+
+.linha--saida > .carimbo {
+  grid-area: tempo;
+}
+
+.linha--chamando,
+.linha--chamando:hover {
+  background: var(--chama);
+}
+
+.linha--chamando :is(.linha__tempo, .linha__frase) {
+  color: var(--tinta);
+}
+
+.linha[aria-current] {
+  box-shadow: inset 4px 0 var(--carimbo);
+}
+
+.linha--chamando[aria-current] {
+  box-shadow: inset 4px 0 var(--tinta);
+}
+
+.linha .frase {
+  display: flex;
+  align-items: baseline;
+  white-space: pre;
+}
+
+.linha .frase__acao,
+.linha .frase__pasta,
+.linha .frase__arquivo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.linha .frase__pasta {
+  flex-shrink: 999;
+  min-width: 12px;
+}
+
+.linha .frase__verbo {
+  flex: none;
+}
+
+.frase__pasta,
+.frase__arquivo {
+  font: 400 12px/18px var(--mono);
+  font-stretch: 75%;
+}
+
+.moldura--lista .painel {
+  max-height: none;
+  align-self: stretch;
+}
+
+.moldura--lista .filtro {
+  width: 284px;
+}
+
+.moldura--lista .lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  align-items: start;
+  gap: 0 16px;
+  padding: 0 8px 16px;
+}
+
+.moldura--lista .grupo li:last-child {
+  border-bottom: 1px solid var(--pauta);
+}
+
+.moldura--lista .linha {
+  grid-template: 'luz nome tempo' auto '. frase frase' auto '. sala sala' auto / 12px minmax(0, 1fr) auto;
+}
+
+.moldura--lista .linha--saida {
+  grid-template: 'nome tempo' auto 'frase frase' auto 'sala sala' auto / minmax(0, 1fr) auto;
+}
+
+.moldura--lista .linha__sala {
+  display: block;
+  grid-area: sala;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (max-width: 760px) {
+  .moldura--lista .lista {
+    padding: 0 0 8px;
+  }
+
+  .moldura--lista .filtro {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+}

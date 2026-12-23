@@ -1,0 +1,74 @@
+.faixa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 640px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--raio);
+  background: var(--chama);
+  box-shadow: var(--sombra);
+  color: var(--tinta);
+  animation: descer var(--entrada);
+}
+
+.faixa:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.faixa:focus-visible {
+  outline-color: var(--tinta);
+}
+
+.faixa__texto {
+  flex: 1;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.faixa__posicao {
+  flex: none;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.faixa > kbd {
+  flex: none;
+}
+
+.aviso {
+  max-width: 560px;
+  box-shadow: var(--sombra);
+  padding: 8px 12px;
+  border-radius: var(--raio);
+  background: var(--barra);
+  color: var(--barra-texto);
+  animation: descer var(--entrada);
+}
+
+.vazio {
+  display: grid;
+  gap: 8px;
+  width: min(440px, 100%);
+  padding: 24px;
+  border-radius: var(--raio);
+  background: var(--cartao);
+  box-shadow: var(--sombra);
+}
+
+.vazio__titulo {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.vazio > p:last-child {
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--pauta);
+}
+
+.vazio__titulo::first-letter {
+  text-transform: uppercase;
+}

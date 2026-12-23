@@ -1,0 +1,66 @@
+name: Bug
+description: Algo se comportou diferente do esperado
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **NÃO COLE fita (`.jsonl`), transcrição do Claude Code nem segredo.**
+        > Isso inclui código de acesso, endereço `/entrar?codigo=…`, tokens, chaves, arquivos `.key` e `.env`.
+        > Antes de anexar imagem ou texto, esconda nomes de projetos, caminhos e comandos privados.
+        > Falha de segurança não vai em issue: use "Report a vulnerability".
+  - type: textarea
+    id: apareceu
+    attributes:
+      label: O que apareceu
+      description: Qual sala e agente, o estado no corpo, na tela e na lista em texto.
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Como reproduzir
+      placeholder: |
+        1. npm start
+        2. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: modo
+    attributes:
+      label: Modo
+      options:
+        - Ao vivo, sessão observada
+        - Ao vivo, tarefa criada pelo escritório
+        - Demo público
+        - Cena isolada (dev:cena)
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostico
+    attributes:
+      label: Saída de `npm run diagnostico`
+      description: Confira antes de colar. No demo, escreva "não se aplica".
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Sistema, navegador, Node e Claude Code
+      placeholder: macOS, Chrome, saída de `node --version` e `claude --version`
+    validations:
+      required: true
+  - type: checkboxes
+    id: limpo
+    attributes:
+      label: Conferência
+      options:
+        - label: Não há fita, transcrição nem segredo neste relato.
+          required: true
