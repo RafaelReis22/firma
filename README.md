@@ -19,7 +19,7 @@ Um escritório em 3D que mostra os agentes do Claude Code trabalhando no seu com
 ## O que dá para fazer
 
 - **Clicar num agente** e ler o cartão de ponto: o que fez, quando e por quanto tempo.
-- **Ir até quem precisa de você** com a tecla `N`. A resposta ainda é no terminal.
+- **Ir até quem precisa de você** com a tecla `N`. A resposta ainda é no Claude Code.
 - **Trocar o 3D por uma lista** com a tecla `L`. Ela traz a mesma informação e funciona só com teclado.
 - **Escrever em "Abrir…"** (tecla `/`): "quem precisa de mim", o nome de um agente, uma sala, a daily.
 - **Abrir a Central** com a tecla `C` ou clicando no globo: um holograma sobre a mesa da Oficina que mostra um agente, o prédio, o que está rodando ou o robô peça por peça. Ela só mostra e não gasta uso.
@@ -75,7 +75,7 @@ A tarefa roda com o seu próprio `claude`, então **gasta do seu uso**. Ela só 
 | Onde o agente roda | Aparece? |
 |---|---|
 | Claude Code no terminal | Sim |
-| Claude Code no aplicativo do computador, sessão local | Deve aparecer, porque grava nos mesmos arquivos. Ainda por confirmar |
+| Claude Code no aplicativo do computador, sessão local | Sim. Testado com o Claude Code 2.1.355, o que vem no aplicativo. Numa versão antiga, como a 2.1.222, o agente aparece mas não levanta a mão |
 | Agentes na nuvem | Não |
 
 Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui. É o próximo item do [roadmap](docs/roadmap.md).

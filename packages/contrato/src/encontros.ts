@@ -4,6 +4,7 @@
  *   - Encontro só existe quando o chefe chama dois ou mais agentes de uma vez. Isso aconteceu de verdade.
  *   - Daily é montada do histórico. Ninguém conversou, e a tela diz isso (SELO_DAILY).
  */
+import { grupoDe } from './contrato.ts';
 import type { Agente, EstadoEscritorio, Saida } from './contrato.ts';
 import type { Bilingue } from './catalogo.ts';
 
@@ -66,7 +67,7 @@ export function encontros(estado: EstadoEscritorio): Encontro[] {
 export interface Daily {
   terminaram: Saida[];
   andando: Agente[];
-  /** Esperam o usuário, estão bloqueados ou acabaram de falhar. */
+  /** Esperam o usuário, estão bloqueados ou pararam com erro. */
   travados: Agente[];
 }
 
@@ -79,10 +80,9 @@ export const TEXTO_DA_DAILY: Record<keyof Daily, Bilingue> = {
 
 export function daily(estado: EstadoEscritorio): Daily {
   const todos = Object.values(estado.agentes);
-  const travado = (a: Agente) => a.estado === 'aguardando' || a.estado === 'bloqueado' || a.estado === 'erro';
   return {
     terminaram: estado.saidas.filter((s) => s.motivo === 'terminou'),
-    andando: todos.filter((a) => !travado(a) && a.estado !== 'ocioso' && a.estado !== 'sem_sinal'),
-    travados: todos.filter(travado),
+    andando: todos.filter((a) => grupoDe(a) === 'trabalhando'),
+    travados: todos.filter((a) => grupoDe(a) === 'precisa' || grupoDe(a) === 'parou'),
   };
 }

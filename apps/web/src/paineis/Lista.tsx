@@ -70,6 +70,7 @@ export function Lista({ estado }: { estado: EstadoEscritorio }) {
     <div className="lista">
       <Grupo titulo={t.grupos.precisa} itens={grupos.precisa} linha={agente} />
       <Grupo titulo={t.grupos.trabalhando} itens={grupos.trabalhando} linha={agente} />
+      <Grupo titulo={t.grupos.parou} itens={grupos.parou} linha={agente} />
       <Grupo titulo={t.grupos.disponiveis} itens={grupos.disponiveis} linha={agente} />
       <Grupo titulo={APARENCIA.sem_sinal.rotulo[idioma]} itens={grupos.semNoticia} linha={agente} />
       <Grupo titulo={t.grupos.entregues} itens={grupos.entregues} linha={saida} />

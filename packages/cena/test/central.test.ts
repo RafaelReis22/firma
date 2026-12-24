@@ -35,6 +35,6 @@ describe('anéis', () => {
     expect(ultimaHora(estado, INICIO + 3 * 3600_000)).toEqual([]);
   });
   it('um time com alguém à sua espera fica da cor de quem chama', () => {
-    expect(times(Object.values(estado.agentes))).toEqual([{ departamento: 'direcao', total: 1, acesos: 0, tom: 'quieta' }, { departamento: 'frontend', total: 1, acesos: 0, tom: 'chama' }]);
+    expect(times(Object.values(estado.agentes))).toEqual([{ departamento: 'direcao', total: 1, acesos: 1, tom: 'acesa' }, { departamento: 'frontend', total: 1, acesos: 0, tom: 'chama' }]);
   });
 });

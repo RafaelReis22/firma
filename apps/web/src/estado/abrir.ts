@@ -115,7 +115,7 @@ const FRASES = {
     ninguemPrecisa: 'Ninguém precisa de você agora.',
     conta: (n: number, m: number) => `${n} ${n === 1 ? 'agente' : 'agentes'}, ${m} trabalhando.`,
     falta: (n: number, m: number) => `${n} em andamento, ${m} ${m === 1 ? 'travado' : 'travados'}.`,
-    tarefas: (n: number, m: number) => `${n} em andamento, ${m} ${m === 1 ? 'entregue' : 'entregues'}.`,
+    tarefas: (n: number, p: number, m: number) => `${n} em andamento, ${p === 0 ? '' : `${p} ${p === 1 ? 'travada' : 'travadas'}, `}${m} ${m === 1 ? 'entregue' : 'entregues'}.`,
     entregas: (n: number) => (n === 0 ? 'Nada entregue ainda.' : `${n} ${n === 1 ? 'entrega' : 'entregas'}.`),
     passagens: (n: number) => (n === 0 ? 'Nenhuma passagem de trabalho ainda.' : `${n} ${n === 1 ? 'passagem' : 'passagens'} de trabalho.`),
     arquivo: (quem: string) => `escrito por ${quem}.`,
@@ -133,7 +133,7 @@ const FRASES = {
     ninguemPrecisa: 'Nobody needs you right now.',
     conta: (n: number, m: number) => `${n} ${n === 1 ? 'agent' : 'agents'}, ${m} working.`,
     falta: (n: number, m: number) => `${n} in progress, ${m} stuck.`,
-    tarefas: (n: number, m: number) => `${n} in progress, ${m} delivered.`,
+    tarefas: (n: number, p: number, m: number) => `${n} in progress, ${p === 0 ? '' : `${p} stuck, `}${m} delivered.`,
     entregas: (n: number) => (n === 0 ? 'Nothing delivered yet.' : `${n} ${n === 1 ? 'delivery' : 'deliveries'}.`),
     passagens: (n: number) => (n === 0 ? 'No work handoff yet.' : `${n} work ${n === 1 ? 'handoff' : 'handoffs'}.`),
     arquivo: (quem: string) => `written by ${quem}.`,
@@ -203,7 +203,7 @@ export function responder(achado: Achado, estado: EstadoEscritorio, idioma: Idio
     case 'arquitetura': return f.arquitetura;
     case 'malote': return f.malote[achado.montado ? 1 : 0]!;
     case 'falta': return f.falta(daily(estado).andando.length, daily(estado).travados.length);
-    case 'tarefas': return f.tarefas(daily(estado).andando.length, daily(estado).terminaram.length);
+    case 'tarefas': return f.tarefas(daily(estado).andando.length, daily(estado).travados.length, daily(estado).terminaram.length);
     case 'entregas': return f.entregas(daily(estado).terminaram.length);
     case 'passagens': return f.passagens(encontros(estado).length);
     case 'daily': return SELO_DAILY[idioma];

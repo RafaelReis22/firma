@@ -29,7 +29,7 @@ Duas regras guiam o resto: **parecer real** e **nunca mentir sobre o estado**. N
 |---|---|---|
 | Terminal | Sim [T] | Deixa registro e transcrição em `~/.claude` |
 | `claude -p` | Sim [T] | Idem, mas o registro não diz a situação |
-| Aplicativo no computador, sessão local, e editor | Provável [S] | Usam [a mesma configuração](https://code.claude.com/docs/en/desktop) do terminal [F]. Falta conferir |
+| Aplicativo no computador, sessão local, e editor | Sim, com o programa do aplicativo [T]; aberta por dentro dele, falta ver | Usam [a mesma configuração](https://code.claude.com/docs/en/desktop) do terminal [F]. Na 2.1.355 o registro diz a situação; na 2.1.222 ainda não dizia |
 | **Aplicativo do Claude, sessão na nuvem** | **Não** | Roda numa máquina da Anthropic, que [não lê o `~/.claude` do seu computador](https://code.claude.com/docs/en/cloud-environments) [F] |
 
 O README e a tela vazia dizem isso com estas palavras: "Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui."
@@ -63,7 +63,7 @@ Medido com o Claude Code 2.1.222 e 2.1.356 num Linux isolado, com uma API falsa 
 | Nome do subagente no início | não vem | `meta.json` com descrição e `toolUseId` |
 | Precisa mudar configuração | sim | não |
 
-O registro traz `status` (`busy`, `idle`, `waiting`, `shell`) e `waitingFor`. Limite de uso chega como `isApiErrorMessage` com `error: "rate_limit"`.
+O registro traz `status` (`busy`, `idle`, `waiting`, `shell`) e `waitingFor`. Na 2.1.222 só a sessão de terminal trazia esses campos; na 2.1.355 e na 2.1.358, o modo do aplicativo também traz [T, 24/12/2026, num Mac]. Limite de uso chega como `isApiErrorMessage` com `error: "rate_limit"`.
 
 **O preço:** esse formato não é uma interface prometida e pode mudar. Por isso o leitor é tolerante, tem a reserva `claude agents --json` e o `npm run diagnostico`.
 

@@ -39,7 +39,7 @@ export class Nucleo {
     if (n !== this.#janelas.length) this.#erguer(n);
     const c = this.#traco!.geometry.attributes.c!, v = this.#vidro!.geometry.attributes.cor!; // os agentes se espalham pelo globo, em vez de encherem um canto só
     const vagas = [...this.#janelas.keys()].sort((a, b) => ((a * 11) % n) - ((b * 11) % n) || a - b); this.#janelas.forEach((j) => { j.agente = null; }); lista.forEach((a, i) => { this.#janelas[vagas[i]!]!.agente = a; });
-    this.#janelas.forEach((j, i) => { const tom = j.agente ? tomDe(j.agente.estado) : 'saiu', [r, g, b, forca] = LINHA[tom]; GRADE.forEach(([, , q], k) => c.setXYZW(i * GRADE.length + k, r, g, b, forca * q)); for (let k = 0; k < PONTOS; k++) v.setXYZW(i * PONTOS + k, ...VIDRO[tom]); });
+    this.#janelas.forEach((j, i) => { const tom = j.agente ? tomDe(j.agente) : 'saiu', [r, g, b, forca] = LINHA[tom]; GRADE.forEach(([, , q], k) => c.setXYZW(i * GRADE.length + k, r, g, b, forca * q)); for (let k = 0; k < PONTOS; k++) v.setXYZW(i * PONTOS + k, ...VIDRO[tom]); });
     c.needsUpdate = v.needsUpdate = true;
   }
   #erguer(n: number): void {

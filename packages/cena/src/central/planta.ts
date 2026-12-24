@@ -1,5 +1,5 @@
-import { APARENCIA } from '@firma/contrato';
-import type { Agente, DepartamentoId, EstadoAgente, EstadoEscritorio } from '@firma/contrato';
+import { APARENCIA, grupoDe } from '@firma/contrato';
+import type { Agente, DepartamentoId, EstadoEscritorio } from '@firma/contrato';
 import { ACADEMIA, CONVIVENCIA, OFICINA, RECEPCAO, REUNIAO, SALAS_DO_PREDIO, arranjoDe, centroDaSala, colunasNovas } from '../motor/plano.ts';
 import type { Ponto } from '../motor/plano.ts';
 import { FICHAS } from '../motor/recursos.ts';
@@ -12,7 +12,7 @@ import type { Tom } from './papel.ts';
 export type Caixa = readonly [x: number, y: number, z: number, w: number, d: number, h: number, giro?: number];
 type Aresta = readonly [P3, P3];
 
-export const tomDe = (estado: EstadoAgente): Tom => { const { luz } = APARENCIA[estado]; return luz === 'acesa' ? 'acesa' : luz === 'chamando' ? 'chama' : 'quieta'; };
+export const tomDe = (a: Pick<Agente, 'estado' | 'ferramenta'>): Tom => { const grupo = grupoDe(a); return grupo === 'trabalhando' ? 'acesa' : grupo === 'precisa' ? 'chama' : 'quieta'; };
 
 /** As doze arestas de cada caixa, com y para cima. `menor` deixa de fora o que seria só ruído de longe. */
 export function arestas(caixas: readonly Caixa[], menor = 0): Aresta[] {
@@ -66,7 +66,7 @@ export interface Marca { /** Minutos atrás, de 0 a 60. */ ha: number; tipo: 'ba
 /** A última hora do escritório: cada batida do cartão de ponto, cada pedido e cada saída, na hora em que aconteceu. */
 export function ultimaHora(estado: EstadoEscritorio, agora: number): Marca[] {
   const marcas = [
-    ...Object.values(estado.agentes).flatMap((a) => a.batidas.map((b) => ({ em: b.em, tipo: tomDe(b.estado) === 'chama' ? ('chamou' as const) : ('batida' as const) }))),
+    ...Object.values(estado.agentes).flatMap((a) => a.batidas.map((b) => ({ em: b.em, tipo: APARENCIA[b.estado].luz === 'chamando' ? ('chamou' as const) : ('batida' as const) }))),
     ...estado.saidas.flatMap((s) => [...s.batidas.map((b) => ({ em: b.em, tipo: 'batida' as const })), { em: s.saiuEm, tipo: 'saiu' as const }]),
   ];
   const peso = { saiu: 2, chamou: 1, batida: 0 }, porVez = new Map<number, Marca>(); // uma marca a cada 12 s: a mais importante
@@ -78,6 +78,6 @@ export interface Time { departamento: DepartamentoId; total: number; acesos: num
 /** Quantas pessoas de cada departamento estão aqui, do maior para o menor. */
 export function times(agentes: Iterable<Agente>): Time[] {
   const m = new Map<DepartamentoId, Time>();
-  for (const a of agentes) { const tom = tomDe(a.estado), t = m.get(a.departamento) ?? { departamento: a.departamento, total: 0, acesos: 0, tom: 'quieta' }; m.set(a.departamento, { ...t, total: t.total + 1, acesos: t.acesos + Number(tom === 'acesa'), tom: t.tom === 'chama' || tom === 'chama' ? 'chama' : t.tom === 'acesa' ? 'acesa' : tom }); }
+  for (const a of agentes) { const tom = tomDe(a), t = m.get(a.departamento) ?? { departamento: a.departamento, total: 0, acesos: 0, tom: 'quieta' }; m.set(a.departamento, { ...t, total: t.total + 1, acesos: t.acesos + Number(tom === 'acesa'), tom: t.tom === 'chama' || tom === 'chama' ? 'chama' : t.tom === 'acesa' ? 'acesa' : tom }); }
   return [...m.values()].sort((a, b) => b.total - a.total || a.departamento.localeCompare(b.departamento));
 }

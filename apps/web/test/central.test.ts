@@ -33,7 +33,7 @@ test.each([
 
 test('quem precisa de você vem com o pedido por extenso, e só ele', () => {
   const v = vista('quem precisa de mim');
-  expect(v.tipo === 'lista' && v.lista.linhas).toEqual([{ id: 'demo-pedidos:b1', nome: 'Migração da tabela de pedidos', texto: 'Quer rodar npm run migrate. Responda no terminal.', hora: null, tom: 'chama' }]);
+  expect(v.tipo === 'lista' && v.lista.linhas).toEqual([{ id: 'demo-pedidos:b1', nome: 'Migração da tabela de pedidos', texto: 'Quer rodar npm run migrate. Responda no Claude Code.', hora: null, tom: 'chama' }]);
   expect(pessoasDaVista(v, cheio, 'pt')).toEqual([{ id: 'demo-pedidos:b1', nome: 'Migração da tabela de pedidos' }]);
 });
 

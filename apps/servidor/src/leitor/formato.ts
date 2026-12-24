@@ -1,6 +1,6 @@
 /**
  * Tudo o que se supõe sobre a pasta do Claude Code no disco, que não é interface prometida, está neste arquivo.
- * Medido na 2.1.222 em Linux; `npm run diagnostico` confere em outra máquina. Mudou o disco? O conserto começa aqui.
+ * Medido na 2.1.222 e na 2.1.356 em Linux, e na 2.1.355 e na 2.1.358 num Mac; `npm run diagnostico` confere em outra máquina. Mudou o disco? O conserto começa aqui.
  * O significado de cada linha da conversa fica em sinaisDaLinha(), do normalizador.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -113,8 +113,10 @@ export const semLancamento = (l: Linha): Linha => ({ ...l, texto: JSON.stringify
 
 // ---------------------------------------------------------------- para o diagnóstico: o que há no disco que este arquivo não conhece
 
-const CAMPOS = new Set(['pid', 'sessionId', 'cwd', 'startedAt', 'procStart', 'version', 'peerProtocol', 'kind', 'entrypoint', 'name', 'nameSource', 'status', 'updatedAt', 'statusUpdatedAt', 'waitingFor']);
-const TIPOS = new Set(['user', 'assistant', 'system', 'attachment', 'ai-title', 'custom-title', 'last-prompt', 'permission-mode', 'queue-operation']);
+const CAMPOS = new Set(['pid', 'sessionId', 'cwd', 'startedAt', 'procStart', 'version', 'peerProtocol', 'kind', 'entrypoint', 'name', 'nameSource', 'status', 'updatedAt', 'statusUpdatedAt', 'waitingFor',
+  // Da 2.1.355 em diante. Conhecidos e nunca usados.
+  'peerFeatures', 'pidDomain', 'asksForConvertedSkills', 'messagingSocketPath', 'nameSince']);
+const TIPOS = new Set(['user', 'assistant', 'system', 'attachment', 'ai-title', 'custom-title', 'last-prompt', 'permission-mode', 'queue-operation', 'api-request-route']);
 /** Valor de lista fechada pode ser mostrado; frase, caminho e número longo, não. */
 const rotulo = (v: unknown): string => (typeof v === 'string' && /^[a-z][\w.-]{0,30}( [a-z]+){0,3}$/i.test(v) && v.length <= 32 ? v : v === undefined ? 'ausente' : 'fora do formato');
 

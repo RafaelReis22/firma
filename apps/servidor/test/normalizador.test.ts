@@ -272,7 +272,7 @@ it('diálogo aberto no terminal é da principal, mesmo com a equipe usando ferra
   const n = criarNormalizador(), pediu = T + 9000;
   let e = aplicar(comEquipe(n), n.linha(CLI, 'x1', linhaDe(usa('b', 'Read', {}), pediu - 40), pediu - 40));
   e = aplicar(e, [...n.registro(J({ sessionId: CLI, cwd: RAIZ, status: 'waiting', waitingFor: 'dialog open', statusUpdatedAt: pediu }), pediu), ...n.relogio(pediu + 900)]);
-  assert.deepEqual(Object.values(e.agentes).filter((a) => a.estado === 'aguardando').map((a) => `${a.papel}: ${frase(a, 'pt')}`), ['principal: Há um diálogo aberto no terminal']);
+  assert.deepEqual(Object.values(e.agentes).filter((a) => a.estado === 'aguardando').map((a) => `${a.papel}: ${frase(a, 'pt')}`), ['principal: Há um diálogo aberto no Claude Code']);
 });
 it('negar um pedido de ferramenta aberta há muito tempo também não passa a mão para o chefe', () => {
   const n = criarNormalizador(), pediu = T + 9000; let e = aplicar(comEquipe(n), n.linha(CLI, 'x1', linhaDe(usa('b', 'Bash', { command: 'npm test' }), T + 1000), T + 1000));

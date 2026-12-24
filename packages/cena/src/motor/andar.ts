@@ -1,4 +1,4 @@
-import { APARENCIA, DEPARTAMENTOS, TEXTO_DA_SITUACAO, encontros, nomeDe } from '@firma/contrato';
+import { APARENCIA, DEPARTAMENTOS, TEXTO_DA_SITUACAO, encontros, grupoDe, nomeDe } from '@firma/contrato';
 import type { Agente, DepartamentoId, PropsCena } from '@firma/contrato';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -201,7 +201,7 @@ export class Andar {
     this.#ajustarAnexos(ocupadas.keys());
     for (const s of this.#salas.values()) {
       const dep = s.numero === null || s.numero === 0 ? null : (ocupadas.get(s.numero) ?? undefined); if (s.numero) this.#erguer(s, dep ? tapeteDe(dep) : LIVRE, cantoDe(dep ?? null)); if (ja) s.plano.constant = this.#ate(s);
-      const daqui = [...m.values()].filter((a) => a.sala === s.numero); s.ativos = daqui.filter((a) => APARENCIA[a.estado].luz === 'acesa').length; s.precisa = daqui.some((a) => APARENCIA[a.estado].luz === 'chamando');
+      const daqui = [...m.values()].filter((a) => a.sala === s.numero); s.ativos = daqui.filter((a) => grupoDe(a) === 'trabalhando').length; s.precisa = daqui.some((a) => APARENCIA[a.estado].luz === 'chamando');
       const { idioma } = props, fixo = { [TELAO]: { pt: 'Reunião', en: 'Meeting room' }, [CAFE]: { pt: 'Convivência', en: 'Lounge' }, [TREINO]: { pt: 'Academia', en: 'Gym' }, [OFIC]: { pt: 'Oficina', en: 'Workshop' } }[s.chave], nome = (fixo ?? (dep === 'direcao' ? SESSOES : DEPARTAMENTOS[dep ?? 'direcao'].nome))[idioma], passagem = s.chave === TELAO ? encontros(estado)[0]?.situacao : undefined, marca = `${dep === undefined ? '' : nome}|${s.ativos}|${s.precisa}|${passagem ?? ''}|${idioma}`;
       if (s.placa.dataset.marca !== marca) { s.placa.dataset.marca = marca; const b = document.createElement('b'); b.textContent = String(s.ativos); const i = document.createElement('i'); if (passagem) i.textContent = TEXTO_DA_SITUACAO[passagem][idioma]; s.placa.replaceChildren(nome, ...(s.ativos ? [b] : []), ...(passagem ? [i] : [])); s.placa.classList.toggle('cena__placa--chama', s.precisa); s.placa.classList.toggle('cena__placa--andamento', passagem === 'em_andamento'); delete s.placa.dataset.tam; } s.placa.hidden = dep === undefined;
     }

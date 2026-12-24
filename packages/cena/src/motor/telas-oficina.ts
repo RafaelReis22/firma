@@ -1,4 +1,4 @@
-import { APARENCIA, frase, nomeDe } from '@firma/contrato';
+import { frase, grupoDe, nomeDe } from '@firma/contrato';
 import type { Agente, Idioma } from '@firma/contrato';
 import { PAPEL_AZUL, caneta, cortar, folhaDe } from './desenhos.ts';
 
@@ -30,7 +30,7 @@ export function impressao(g: G, k: number, idioma: Idioma): void { // a carcaça
 }
 /** Quem está trabalhando agora, com a frase do contrato. */
 export function agora(g: G, agentes: Agente[], idioma: Idioma): void {
-  const pt = idioma === 'pt', { W } = vidro(g, pt ? 'Agora' : 'Right now'), a = lapis(g, CLARO, 3), q = lapis(g, QUENTE, 3), l = agentes.filter((x) => APARENCIA[x.estado].luz === 'acesa');
+  const pt = idioma === 'pt', { W } = vidro(g, pt ? 'Agora' : 'Right now'), a = lapis(g, CLARO, 3), q = lapis(g, QUENTE, 3), l = agentes.filter((x) => grupoDe(x) === 'trabalhando');
   if (!l.length) { a.fala(pt ? 'Ninguém trabalhando.' : 'Nobody working.', 44, 140, 32); return; }
   l.slice(0, 5).forEach((x, i) => { const y = 132 + i * 66; q.cheio(44, y - 22, 14, 14, 7); a.fala('', 0, 0, 30, 800); g.font = `800 30px ${LETRA}`; g.fillText(cortar(g, nomeDe(x, idioma), W - 120), 76, y - 4); g.font = `400 23px ${LETRA}`; g.globalAlpha = .85; g.fillText(cortar(g, frase(x, idioma), W - 120), 76, y + 24); g.globalAlpha = 1; });
   if (l.length > 5) { g.font = `600 23px ${LETRA}`; g.fillText(`+ ${l.length - 5}`, W - 80, 64); }

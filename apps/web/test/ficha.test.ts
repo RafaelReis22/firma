@@ -1,4 +1,4 @@
-import { VERSAO_CONTRATO, frase } from '@firma/contrato';
+import { ESTADOS, VERSAO_CONTRATO, contar, daily, frase } from '@firma/contrato';
 import type { EventoEscritorio } from '@firma/contrato';
 import { expect, test } from 'vitest';
 import { fichaDe, linhasDoCartao } from '../src/estado/ficha.ts';
@@ -44,6 +44,18 @@ test('grupos: chefe com equipe nunca é "disponível", sem notícia também não
     ev(4, 'c:4', 'agente.saiu', { motivo: 'terminou' }), ev(5, 'c:5', 'agente.saiu', { motivo: 'falhou' }),
   ]);
   const ids = Object.fromEntries(Object.entries(agrupar(e)).map(([g, itens]) => [g, (itens as { id: string }[]).map((i) => i.id)]));
-  expect(ids).toEqual({ precisa: ['c:3'], trabalhando: ['c'], disponiveis: ['c:2'], semNoticia: ['c:1'], entregues: ['c:4'], semEntrega: ['c:5'] });
+  expect(ids).toEqual({ precisa: ['c:3'], trabalhando: ['c'], parou: [], disponiveis: ['c:2'], semNoticia: ['c:1'], entregues: ['c:4'], semEntrega: ['c:5'] });
   expect(frase(e.agentes.c!, 'pt')).toBe('Esperando a equipe');
+});
+
+test('topo, lista e quadro dizem o mesmo número, seja qual for a situação', () => {
+  const faz = (id: string, situacao: string, ferramenta: string | null) => ev(1, id, 'agente.estado', { estado: situacao, ferramenta, alvo: null, detalhe: null });
+  const e = aplicar([...ESTADOS.flatMap((x, i) => [entrou(0, `a${i}`), faz(`a${i}`, x, x === 'erro' ? 'Bash' : null)]), entrou(0, 'falhou'), faz('falhou', 'erro', null)]);
+  const lista = agrupar(e), quadro = daily(e), ids = (l: { id: string }[]) => l.map((a) => a.id).sort();
+  expect(contar(e).trabalhando).toBe(lista.trabalhando.length);
+  expect(ids(quadro.andando)).toEqual(ids(lista.trabalhando));
+  expect(ids(quadro.travados)).toEqual(ids([...lista.precisa, ...lista.parou]));
+  // Uma ferramenta que falhou não para ninguém; a tarefa inteira, sim.
+  expect(ids(lista.trabalhando)).toContain(`a${ESTADOS.indexOf('erro')}`);
+  expect(ids(lista.parou)).toEqual(['falhou']);
 });
