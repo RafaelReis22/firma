@@ -4,7 +4,7 @@ Só é preciso para mudar a cena. Para rodar a Firma, os arquivos prontos em `pa
 
 | Script | Faz | Pede |
 |---|---|---|
-| `luz.sh <módulo> [lado] [amostras]` | Modela, calcula a luz de dia e de noite e grava em `assets/`. Chama `andar.py`, `luz.py` e `leve.mjs` | Python com `bpy`, `numpy`, `opencv-python` e, se houver, `oidn`; `npm install` feito |
+| `luz.sh <módulo> [lado] [amostras]` | Modela, calcula a luz de dia, de noite e das luminárias das mesas e grava em `assets/`. Chama `andar.py`, `luz.py` e `leve.mjs` | Python com `bpy`, `numpy`, `opencv-python` e, se houver, `oidn`; `npm install` feito |
 | `lugares.py` | Onde fica quem está livre. Grava `lugares.json` | Python |
 | `clipes/fazer.py [pessoa ...]` | Monta as pessoas | Python com `numpy`, `scipy`, `Pillow`, `rectpack`; materiais abaixo |
 | `clipes/anim.py [ação ...]` e `clipes/vida.py [ação ...]` | Animações de trabalho e de lazer, ajustadas a cada pessoa | O mesmo |

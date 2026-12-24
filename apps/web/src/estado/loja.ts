@@ -2,6 +2,7 @@ import { reduzir } from '@firma/contrato';
 import type { EstadoEscritorio, FonteDeEventos, Idioma, PropsCena } from '@firma/contrato';
 import { createStore } from 'zustand/vanilla';
 import type { StoreApi } from 'zustand/vanilla';
+import type { PedidoNaCentral } from './central.ts';
 import { filaDeQuemPrecisa, proximoDaFila } from './fila.ts';
 
 export type Conexao = Parameters<Parameters<FonteDeEventos['iniciar']>[0]['aoConexao']>[0];
@@ -26,12 +27,17 @@ export interface Loja {
   selecionadoId: string | null;
   foco: Foco;
   aberto: PropsCena['aberto'];
+  /** O que a Central mostra; null: fechada. */
+  central: PedidoNaCentral | null;
 
   selecionar: (id: string | null) => void;
   irAoProximo: () => void;
   entrarNaSala: (sala: number) => void;
   verAndar: () => void;
   abrirNaMesa: (aberto: PropsCena['aberto']) => void;
+  /** Pedir o robô de novo monta e desmonta. */
+  abrirCentral: (pedido?: PedidoNaCentral) => void;
+  fecharCentral: () => void;
   alternarLista: () => void;
   mostrarAba: (aba: Aba) => void;
   filtrarProjeto: (projeto: string | null) => void;
@@ -54,20 +60,23 @@ export function criarLoja(fonte: FonteDeEventos, inicial: { idioma: Idioma; list
     selecionadoId: null,
     foco: 'auto',
     aberto: null,
+    central: null,
 
     selecionar: (id) => por((s) => {
       const agente = id === null ? undefined : s.estado?.agentes[id];
       const escondido = s.projeto !== null && agente !== undefined && agente.projeto !== s.projeto;
-      return { selecionadoId: id, aberto: null, ...(escondido ? { projeto: null } : {}) };
+      return { selecionadoId: id, aberto: null, central: null, ...(escondido ? { projeto: null } : {}) };
     }),
     irAoProximo: () => {
       const { estado, selecionadoId, selecionar } = ler();
       const proximo = estado && proximoDaFila(filaDeQuemPrecisa(estado), selecionadoId);
       if (proximo) selecionar(proximo.id);
     },
-    entrarNaSala: (sala) => por({ foco: sala, selecionadoId: null, aberto: null }),
-    verAndar: () => por({ foco: 'andar', selecionadoId: null, aberto: null }),
+    entrarNaSala: (sala) => por({ foco: sala, selecionadoId: null, aberto: null, central: null }),
+    verAndar: () => por({ foco: 'andar', selecionadoId: null, aberto: null, central: null }),
     abrirNaMesa: (aberto) => por({ aberto }),
+    abrirCentral: (pedido = { tipo: 'repouso' }) => por(({ central }) => ({ central: pedido.tipo === 'malote' && pedido.montado === undefined && central?.tipo === 'malote' ? { tipo: 'malote', montado: !central.montado } : pedido })),
+    fecharCentral: () => por({ central: null }),
     alternarLista: () => por((s) => ({ listaAberta: !s.listaAberta })),
     mostrarAba: (aba) => por({ aba, listaAberta: true }),
     filtrarProjeto: (projeto) => por({ projeto }),

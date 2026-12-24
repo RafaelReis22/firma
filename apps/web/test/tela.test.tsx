@@ -7,7 +7,7 @@ import { App } from '../src/App.tsx';
 import { fonteDeTeste } from './apoio.ts';
 import { midiasLigadas } from './setup.ts';
 
-const naTela = vi.hoisted(() => ({ webgl: true, cena: null as unknown, quebrar: false }));
+const naTela = vi.hoisted(() => ({ webgl: true, cena: null as unknown, quebrar: false, holograma: null as null | { op: { tela: unknown; aoEscolher: (e: object) => void }; vistas: { tipo: string }[]; fechou: boolean } }));
 vi.mock('../src/estado/midia.ts', async (original) => ({ ...(await original<object>()), temWebgl: () => naTela.webgl }));
 vi.mock('@firma/cena', () => ({
   Cena: (props: unknown) => {
@@ -15,10 +15,20 @@ vi.mock('@firma/cena', () => ({
     naTela.cena = props;
     return <div data-testid="cena" />;
   },
+  ouvirMesa: () => () => {},
+}));
+vi.mock('@firma/cena/central', () => ({
+  Central: class {
+    constructor(op: never, _dados: unknown, vista: { tipo: string }) { naTela.holograma = { op, vistas: [vista], fechou: false }; }
+    atualizar() {}
+    margens() {}
+    mostrar(vista: { tipo: string }) { naTela.holograma!.vistas.push(vista); }
+    fechar() { naTela.holograma!.fechou = true; }
+  },
 }));
 const cena = () => naTela.cena as PropsCena;
 
-beforeEach(() => Object.assign(naTela, { webgl: true, cena: null, quebrar: false }));
+beforeEach(() => Object.assign(naTela, { webgl: true, cena: null, quebrar: false, holograma: null }));
 
 async function abrir(idioma: 'pt' | 'en' = 'pt', modo: 'ao_vivo' | 'demo' = 'ao_vivo') {
   const t = fonteDeTeste(estadoInicial(modo));
@@ -210,6 +220,63 @@ test('"Abrir…" pela tecla /: acha, leva a câmera e responde com o estado real
   expect(screen.getByText(/^Não achei\. Peça um agente/)).toBeTruthy();
   await usuario.keyboard('{Escape}');
   expect(screen.queryByText(/^Não achei/)).toBeNull();
+});
+
+test('Central: tecla C, pedido escrito, aviso sempre à vista e Esc devolve o foco', async () => {
+  const { mudar, entrou, pediu, estado, usuario } = await abrir();
+  await mudar(() => { entrou('a', 'Chefe'); entrou('a:1', 'Migração de pedidos'); entrou('a:2', 'Tela do carrinho'); estado('a:2', 'digitando', 'src/Carrinho.tsx'); });
+  await usuario.keyboard('c');
+  const central = screen.getByRole('region', { name: 'Central' });
+  expect(document.activeElement).toBe(within(central).getByRole('textbox', { name: 'Pedido para a Central' }));
+  await vi.waitFor(() => expect(naTela.holograma?.vistas[0]).toMatchObject({ tipo: 'repouso' }));
+  expect(screen.queryByRole('textbox', { name: /Abrir agente/ })).toBeNull();
+  expect(screen.getByRole('button', { name: /^Lista/ })).toBeTruthy();
+  await mudar(() => pediu('a:1', 'npm run migrate'));
+  expect(document.querySelector('.faixa')?.textContent).toMatch(/^Migração de pedidos: Quer rodar npm run migrate/);
+  await usuario.keyboard('tela do carrinho{Enter}');
+  expect(naTela.holograma!.vistas.at(-1)).toMatchObject({ tipo: 'agente', id: 'a:2', animacao: 'digitando' });
+  expect(within(central).getByRole('status').textContent).toMatch(/^Tela do carrinho: Escrevendo src\/Carrinho\.tsx/);
+  expect(within(central).queryByRole('button', { name: /aprovar|permitir|negar|parar|rodar/i })).toBeNull();
+  await usuario.keyboard('nada disso{Enter}');
+  expect(within(central).getByRole('status').textContent).toMatch(/^Não achei/);
+  await usuario.keyboard('{Escape}');
+  expect(screen.queryByRole('region', { name: 'Central' })).toBeNull();
+  expect(naTela.holograma!.fechou).toBe(true);
+  await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole('button', { name: /^Central/ })));
+});
+
+test('Central: clicar no holograma abre a pessoa, e o botão leva até a mesa', async () => {
+  const { mudar, entrou, estado, usuario } = await abrir('en');
+  await mudar(() => { entrou('a', 'Boss'); entrou('a:1', 'Cart page'); estado('a:1', 'lendo', 'a.ts'); });
+  await usuario.click(screen.getByRole('button', { name: /^Central/ }));
+  await vi.waitFor(() => expect(naTela.holograma).not.toBeNull());
+  await mudar(() => naTela.holograma!.op.aoEscolher({ tipo: 'ficha', n: 0 }));
+  const pessoas = within(screen.getByRole('list', { name: 'Who is in this view' }));
+  expect(pessoas.getAllByRole('button').map((b) => b.textContent)).toEqual(['Cart page']);
+  await mudar(() => naTela.holograma!.op.aoEscolher({ tipo: 'agente', id: 'a:1' }));
+  await usuario.click(screen.getByRole('button', { name: 'Go to the desk' }));
+  expect(screen.queryByRole('region', { name: 'Central' })).toBeNull();
+  expect(cena()).toMatchObject({ vista: 'mesa', selecionadoId: 'a:1' });
+});
+
+test('Central no celular: abre sozinha, sem a cena, com o topo e o aviso por cima', async () => {
+  midiasLigadas.add('(max-width: 760px)'); midiasLigadas.add('(max-width: 1199px)');
+  const { mudar, entrou, pediu, usuario } = await abrir();
+  await mudar(() => { entrou('a', 'Chefe'); pediu('a', 'git push'); });
+  await usuario.click(screen.getByRole('button', { name: /^Central/ }));
+  await vi.waitFor(() => expect(naTela.holograma?.op.tela).toBeInstanceOf(HTMLCanvasElement));
+  expect(screen.queryByTestId('cena')).toBeNull();
+  expect(screen.getByRole('button', { name: /Chefe:.*Quer rodar git push/ })).toBeTruthy();
+  expect(screen.getByRole('heading', { name: 'Firma' })).toBeTruthy();
+});
+
+test('sem WebGL não há Central, nem pela tecla', async () => {
+  naTela.webgl = false;
+  const { mudar, entrou, usuario } = await abrir();
+  await mudar(() => entrou('a', 'Chefe'));
+  await usuario.keyboard('c');
+  expect(screen.queryByRole('region', { name: 'Central' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^Central/ })).toBeNull();
 });
 
 test('daily: selo sempre visível, colunas do contrato, passagem com quem falhou', async () => {

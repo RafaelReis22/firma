@@ -7,6 +7,7 @@ import { Abrir } from './paineis/Abrir.tsx';
 import { Avisos, TelaVazia } from './paineis/Avisos.tsx';
 import { Capa, FundoDaCapa } from './paineis/Capa.tsx';
 import { Cartao } from './paineis/Cartao.tsx';
+import { Central } from './paineis/Central.tsx';
 import { Faixa } from './paineis/Faixa.tsx';
 import { Painel } from './paineis/Painel.tsx';
 import { LimiteDaCena, Palco } from './paineis/Palco.tsx';
@@ -15,7 +16,7 @@ import { DarTarefa, podeDarTarefa } from './paineis/so-ao-vivo.ts';
 import { useAtalhos } from './paineis/atalhos.ts';
 
 export function Escritorio() {
-  const { estado, listaAberta, selecionadoId, foco, aberto, selecionar, alternarLista, verAndar } = useLoja((s) => s);
+  const { estado, listaAberta, selecionadoId, foco, aberto, central, selecionar, alternarLista, verAndar, abrirCentral } = useLoja((s) => s);
   const t = useTextos();
   const celular = useMidia('(max-width: 760px)');
   const apertado = useMidia('(max-width: 1199px)');
@@ -25,9 +26,11 @@ export function Escritorio() {
   const comCena = webgl && !cenaFalhou && !celular;
   const temGente = estado !== null && Object.keys(estado.agentes).length + estado.saidas.length > 0;
   // Entre lista e cartão não sobra cena nesta largura: o cartão tem a vez, e a lista volta quando ele fecha.
-  const cartaoAberto = estado !== null && fichaDe(estado, selecionadoId) !== null;
+  // Com a Central aberta, topo, aviso e lista continuam; o resto sai da frente até ela fechar.
+  const naCentral = central !== null && webgl && estado !== null;
+  const cartaoAberto = !naCentral && estado !== null && fichaDe(estado, selecionadoId) !== null;
   const cartaoCobre = cartaoAberto && comCena && apertado;
-  const painelVisivel = temGente && (comCena ? listaAberta && !cartaoCobre : true);
+  const painelVisivel = temGente && (comCena ? listaAberta && !cartaoCobre : !naCentral);
 
   const demo = estado?.modo === 'demo';
   const alternar = () => {
@@ -36,7 +39,7 @@ export function Escritorio() {
     if (!listaAberta) alternarLista();
   };
 
-  useAtalhos(comCena ? alternar : null);
+  useAtalhos(comCena ? alternar : null, webgl && temGente);
   useEffect(() => {
     document.body.dataset.tela = comCena ? 'cena' : 'lista';
   }, [comCena]);
@@ -44,26 +47,28 @@ export function Escritorio() {
   return (
     <>
       {comCena && <LimiteDaCena aoFalhar={() => setCenaFalhou(true)}><Palco movimentoReduzido={movimentoReduzido} capa={demo ? <FundoDaCapa /> : null} /></LimiteDaCena>}
-      <main className={`moldura moldura--${comCena ? 'cena' : 'lista'}`} data-cartao={cartaoAberto || undefined}>
+      {naCentral && <Central estado={estado} comCena={comCena} comLista={painelVisivel} movimentoReduzido={movimentoReduzido} />}
+      <main className={`moldura moldura--${comCena ? 'cena' : 'lista'}${naCentral ? ' moldura--na-central' : ''}`} data-cartao={cartaoAberto || undefined}>
         <div className="fundo" inert={celular && cartaoAberto}>
-          <Topo lista={comCena && temGente ? { aberta: painelVisivel, alternar } : null} />
-          {demo && !celular && comCena && !painelVisivel && !cartaoCobre && <Capa celular={false} />}
-          {demo && celular && <Capa celular />}
+          <Topo lista={comCena && temGente ? { aberta: painelVisivel, alternar } : null} abrirCentral={celular && webgl && temGente && !naCentral ? () => abrirCentral() : null} />
+          {demo && !naCentral && !celular && comCena && !painelVisivel && !cartaoCobre && <Capa celular={false} />}
+          {demo && !naCentral && celular && <Capa celular />}
           <div className="chamada">
             {estado && <Faixa estado={estado} />}
             <Avisos />
           </div>
           {painelVisivel && estado && <Painel estado={estado} />}
-          <TelaVazia />
-          {estado && ((!celular && temGente) || podeDarTarefa(estado)) && (
+          {!naCentral && <TelaVazia />}
+          {estado && !naCentral && ((!celular && temGente) || podeDarTarefa(estado)) && (
             <div className="rodape">
               {comCena && vistaDe(estado, { selecionadoId, foco, aberto }).vista !== 'andar' && <button type="button" className="rodape__andar" onClick={verAndar}>{t.verAndar}</button>}
               {!celular && temGente && <Abrir estado={estado} />}
+              {!celular && webgl && temGente && <button type="button" className="rodape__central botao-central" aria-keyshortcuts="C" onClick={() => abrirCentral()}>{t.central} <kbd aria-hidden="true">C</kbd></button>}
               {DarTarefa && podeDarTarefa(estado) && <Suspense><DarTarefa /></Suspense>}
             </div>
           )}
         </div>
-        {estado && <Cartao estado={estado} />}
+        {estado && !naCentral && <Cartao estado={estado} />}
       </main>
     </>
   );

@@ -4,7 +4,7 @@ A ordem pode mudar. O que o produto nunca faz não muda.
 
 ## Hoje
 
-Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista, o cartão, o aviso "precisa de você", os quadros, a daily, "Abrir…", dar tarefa somente leitura, ler a resposta, parar, e o demo.
+Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista, o cartão, o aviso "precisa de você", os quadros, a daily, "Abrir…", a Central, dar tarefa somente leitura, ler a resposta, parar, e o demo.
 
 `claude -p` com os argumentos da BASE §10 e uma sessão de terminal já foram vistos funcionando num Mac.
 
@@ -23,8 +23,6 @@ Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista,
 
 - Agente com erro aparece em "Travado" no quadro e em "Trabalhando" na lista (CA-US12-1).
 - O número de "trabalhando" no topo não conta quem espera a equipe; a lista conta. Falta escolher uma regra só.
-- A sala de reunião não mostra se a passagem de trabalho está em andamento ou concluída (CA-US19-1). O painel mostra.
-- De longe, a etiqueta cobre a pessoa quando duas mesas vizinhas estão ocupadas.
 
 ## v1.1: enxergar a nuvem
 
@@ -35,7 +33,7 @@ Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista,
 
 ## v1.2: interagir mais
 
-Sem ordem fechada: reuniões em que agentes conversam, com custo estimado e confirmação antes; voz no "Abrir…", avisando para onde vai o áudio; replay de um dia; telão com CI e gasto; primeira pessoa; pausar e retomar.
+Sem ordem fechada: reuniões em que agentes conversam, com custo estimado e confirmação antes; voz no "Abrir…" e na Central, avisando para onde vai o áudio; replay de um dia; telão com CI e gasto; primeira pessoa; pausar e retomar.
 
 ## O que nunca entra
 

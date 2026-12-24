@@ -9,8 +9,8 @@ import type { Clipe, Recursos } from './recursos.ts';
 import { SENTADAS, Vida, sorte, suave } from './vida.ts';
 import type { Ato, Xicara } from './vida.ts';
 
-const VELOCIDADE = 1.35, RECUO = 0.45; // m/s; quanto a cadeira anda para alguém sentar
-export interface Lugar { x: number; z: number; y?: number; rumo: number; clipe: Clipe; rota: Passagem[]; sala: string | null; mesa?: string; vaga?: number; roda?: string; faz?: 'jogo' | 'xadrez' | 'cafe'; lado?: 0 | 1; /** Mesa de quem está sendo visitado. */ visita?: string; olha?: readonly [number, number] }
+const VELOCIDADE = 1.35, CALMO = 0.78, RECUO = 0.45; // m/s, e com caneca ou papel na mão; quanto a cadeira anda para alguém sentar
+export interface Lugar { x: number; z: number; y?: number; rumo: number; clipe: Clipe; rota: Passagem[]; sala: string | null; mesa?: string; vaga?: number; roda?: string; faz?: 'jogo' | 'xadrez' | 'cafe' | 'bancada'; lado?: 0 | 1; /** Bancada: a peça em que as mãos mexem, no mundo. */ alvo?: THREE.Vector3; /** Mesa de quem está sendo visitado. */ visita?: string; olha?: readonly [number, number] }
 export type Passo = (p: Pessoa, dt: number) => boolean;
 export interface Pessoa {
   id: string; g: THREE.Group; corpo: THREE.Object3D; k: Corpo; materiais: THREE.Material[]; sombra: THREE.Mesh; folha: THREE.Mesh;
@@ -20,7 +20,8 @@ export interface Pessoa {
   desvio: { de: number; ate: number; t: number; dura: number } | null; cadeira: string | null; recua: boolean;
   antes: Lugar | null; desde: number; ato: Ato | null; pausa: number; vira: number; xicara: THREE.Mesh | null; bebe: number; gole: number; acabou: boolean; objeto: THREE.Mesh | null; pesos: THREE.Mesh[];
 }
-export interface Cadeira { g: THREE.Object3D; recuo: number }
+/** A cadeira recua para trás de quem senta; rumo é para onde a pessoa olha. */
+export interface Cadeira { g: THREE.Object3D; recuo: number; rumo: number }
 /** O que há na mesa de alguém: a caneca e para que lados há outra tela (1 = direita). */
 export interface NaMesa { xicara: Xicara | null; lados: readonly number[] }
 const virar = (a: number, b: number, k: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
@@ -51,10 +52,11 @@ export class Gente {
 
   #clipeDe(p: Pessoa, clipe: Clipe): THREE.AnimationClip { const { id } = PESSOAS[p.modelo]!, l = this.#rec.clipes[clipe]!; return l.find((c) => c.name === `${clipe}-${id}`) ?? l[0]!; }
   #frente(p: Pessoa, clipe: 'sentar' | 'levantar'): number { const chave = `${clipe}${p.modelo}`; let n = this.#avanco.get(chave); if (n === undefined) { const v = this.#clipeDe(p, clipe).tracks.find((t) => t.name === 'pelvis.position')?.values; n = v ? Math.abs(v[v.length - 1]! - v[2]!) : 0.4; this.#avanco.set(chave, n); } return n; }
+  #ritmo(p: Pessoa, clipe: Clipe): number { return p.xicara || clipe === 'andar-carregando' ? CALMO : VELOCIDADE; }
   posar(p: Pessoa, clipe: Clipe, tempo = 0.3): void {
     if (p.clipe === clipe) return;
     const { andar, carregando } = PESSOAS[p.modelo]!, a = p.mixer.clipAction(this.#clipeDe(p, clipe)), uma = clipe === 'sentar' || clipe === 'levantar', senta = SENTADAS.has(clipe);
-    a.reset().play(); a.setLoop(uma ? THREE.LoopOnce : THREE.LoopRepeat, uma ? 1 : Infinity); a.clampWhenFinished = uma; a.time = uma ? 0 : p.fase % a.getClip().duration; a.timeScale = clipe === 'andar' ? VELOCIDADE / andar : clipe === 'andar-carregando' ? VELOCIDADE / carregando : uma ? 1.2 : 1;
+    a.reset().play(); a.setLoop(uma ? THREE.LoopOnce : THREE.LoopRepeat, uma ? 1 : Infinity); a.clampWhenFinished = uma; a.time = uma ? 0 : p.fase % a.getClip().duration; a.timeScale = clipe === 'andar' ? this.#ritmo(p, clipe) / andar : clipe === 'andar-carregando' ? CALMO / carregando : uma ? 1.2 : 1;
     if (p.acao && tempo) a.crossFadeFrom(p.acao, tempo, false); else p.acao?.stop();
     p.acao = a; p.clipe = clipe; p.folha.visible = clipe === 'andar-carregando'; p.sombra.position.set(0, 0.022, senta ? 0.34 : 0.04); p.desvio = { de: p.corpo.position.z, ate: clipe === 'sentar' ? -this.#frente(p, clipe) : 0, t: 0, dura: tempo };
   }
@@ -70,7 +72,7 @@ export class Gente {
     let t: Trilha | null = null, d = 0, i = 1;
     return (p, dt) => {
       if (!t) { t = trilha(mao(rota)); this.posar(p, clipe); p.aqui = null; this.#aoMudar(); }
-      d = Math.min(t.total, d + VELOCIDADE * dt); while (i < t.s.length - 1 && t.soma[i]! < d) i++;
+      d = Math.min(t.total, d + this.#ritmo(p, clipe) * dt); while (i < t.s.length - 1 && t.soma[i]! < d) i++;
       const a = t.s[i - 1]!, b = t.s[i]!, k = (d - t.soma[i - 1]!) / (t.soma[i]! - t.soma[i - 1]! || 1);
       p.g.position.set(a[0] + (b[0] - a[0]) * k, 0, a[1] + (b[1] - a[1]) * k); p.g.rotation.y = virar(p.g.rotation.y, Math.atan2(b[0] - a[0], b[1] - a[1]), 1 - Math.exp(-dt * 9));
       return d >= t.total;
@@ -90,7 +92,7 @@ export class Gente {
 
   // ---------- sentar e levantar de verdade, quando se chega de frente; na mesa, a cadeira recua junto
   #deFrente(l: Lugar): boolean { if (l.mesa) return true; if (l.clipe !== 'sentado' && l.clipe !== 'halter') return false; const [a, b] = l.rota.at(-1)!, x = a - l.x, z = b - l.z, d = Math.hypot(x, z); return d > 0.45 && (x * Math.sin(l.rumo) + z * Math.cos(l.rumo)) / d > 0.8; }
-  #assento(l: Lugar): [number, number] { return [l.x + (l.mesa ? RECUO : 0), l.z]; }
+  #assento(l: Lugar): [number, number] { const r = l.mesa ? RECUO : 0; return [l.x - Math.sin(l.rumo) * r, l.z - Math.cos(l.rumo) * r]; }
   #emPe(p: Pessoa, l: Lugar, clipe: 'sentar' | 'levantar'): [number, number] { const [x, z] = this.#assento(l), d = this.#frente(p, clipe); return [x + Math.sin(l.rumo) * d, z + Math.cos(l.rumo) * d]; }
   #umaVez(clipe: 'sentar' | 'levantar', l: Lugar): Passo {
     let t = 0, y0 = 0;
@@ -99,7 +101,7 @@ export class Gente {
       const [x, z] = clipe === 'sentar' ? this.#assento(l) : this.#emPe(p, l, clipe); p.g.position.set(x, clipe === 'sentar' ? y : 0, z); p.corpo.position.z = clipe === 'sentar' ? 0 : -this.#frente(p, clipe); p.desvio = null; return true;
     };
   }
-  #comCadeira(l: Lugar, longe: boolean): Passo { return (p) => { p.cadeira = l.mesa!; p.recua = longe; const c = this.cadeiras.get(l.mesa!), r = c ? c.recuo : longe ? RECUO : 0; p.g.position.x = l.x + r; return Math.abs(r - (longe ? RECUO : 0)) < 0.005; }; }
+  #comCadeira(l: Lugar, longe: boolean): Passo { return (p) => { p.cadeira = l.mesa!; p.recua = longe; const c = this.cadeiras.get(l.mesa!), r = c ? c.recuo : longe ? RECUO : 0; p.g.position.x = l.x - Math.sin(l.rumo) * r; p.g.position.z = l.z - Math.cos(l.rumo) * r; return Math.abs(r - (longe ? RECUO : 0)) < 0.005; }; }
   /** Do fim da rota até estar no lugar. */
   ocupar(p: Pessoa, l: Lugar): Passo[] {
     const chegou = this.fazer((o) => { o.g.position.set(l.x, l.y ?? 0, l.z); o.g.rotation.y = l.rumo; o.aqui = l; o.recua = false; this.posar(o, l.mesa ? BASE[o.animacao].clipe : l.clipe, 0.4); if (l.mesa) this.animar(o, o.animacao, true); this.#aoMudar(); });
@@ -116,7 +118,7 @@ export class Gente {
 
   passo(dt: number, t: number, parado: boolean): void {
     if (!parado) this.vida.lugares(dt); const todos = [...this.pessoas.values()];
-    for (const [mesa, c] of this.cadeiras) { const quer = todos.some((p) => p.cadeira === mesa && p.recua) ? RECUO : 0; if (c.recuo !== quer) { c.recuo = c.recuo < quer ? Math.min(quer, c.recuo + dt * 0.75) : Math.max(quer, c.recuo - dt * 0.75); c.g.position.x = c.recuo; } }
+    for (const [mesa, c] of this.cadeiras) { const quer = todos.some((p) => p.cadeira === mesa && p.recua) ? RECUO : 0; if (c.recuo !== quer) { c.recuo = c.recuo < quer ? Math.min(quer, c.recuo + dt * 0.75) : Math.max(quer, c.recuo - dt * 0.75); c.g.position.set(-Math.sin(c.rumo) * c.recuo, 0, -Math.cos(c.rumo) * c.recuo); } }
     for (const p of todos) {
       p.k.desfazer(); const f = p.fila[0]; if (f && f(p, dt) && p.fila[0] === f) p.fila.shift(); if (!this.pessoas.has(p.id)) continue;
       const d = p.desvio; if (d) { d.t = d.dura ? Math.min(1, d.t + dt / d.dura) : 1; p.corpo.position.z = d.de + (d.ate - d.de) * d.t; if (d.t === 1) p.desvio = null; }

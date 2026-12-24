@@ -2,14 +2,26 @@ import { Bone, Group, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import ficha from '../assets/andar.json' with { type: 'json' };
 import { Corpo } from '../src/motor/gestos.ts';
-import { centroDaSala, colunasNovas, lugares, sorteDe } from '../src/motor/plano.ts';
+import { ACADEMIA, ARRANJOS, CONVIVENCIA, OFICINA, RECEPCAO, REUNIAO, arranjoDe, cantoDe, centroDaSala, colunasNovas, lugares, sorteDe } from '../src/motor/plano.ts';
+import { primeiraLeva } from '../src/motor/recursos.ts';
 import { mao, trilha } from '../src/motor/caminho.ts';
 import { Visual } from '../src/motor/visual.ts';
 
 describe('planta', () => {
   it('nenhuma sala cai em cima de outra', () => {
-    const c = Array.from({ length: 12 }, (_, i) => centroDaSala(i).join());
-    expect(new Set([...c, '4.56,4.66', '13.68,4.66']).size).toBe(14);
+    const c = [...Array.from({ length: 12 }, (_, i) => centroDaSala(i)), RECEPCAO, ACADEMIA, OFICINA, REUNIAO, CONVIVENCIA].map((p) => p.join());
+    expect(new Set(c).size).toBe(17);
+  });
+  it('a entrada é a ponta esquerda e as salas novas nascem à direita', () => {
+    const x = Array.from({ length: 11 }, (_, i) => centroDaSala(i + 1)[0]);
+    expect(Math.min(...x)).toBeGreaterThan(RECEPCAO[0]);
+    expect([...x].sort((a, b) => a - b)).toEqual(x);
+  });
+  it('salas vizinhas nunca repetem o arranjo das mesas', () => {
+    for (let n = 1; n <= 9; n++) { expect(arranjoDe(n)).not.toBe(arranjoDe(n + 1)); expect(arranjoDe(n)).not.toBe(arranjoDe(n + 2)); }
+  });
+  it('time sem canto próprio fica com a estante', () => {
+    expect([cantoDe('produto'), cantoDe('backend'), cantoDe('marketing'), cantoDe(null)]).toEqual(['produto', 'desenvolvimento', 'neutro', 'neutro']);
   });
   it('o prédio só cresce quando as quatro salas não bastam', () => {
     expect([[], [0], [1, 4], [5], [6], [8], [11]].map(colunasNovas)).toEqual([0, 0, 0, 1, 1, 2, 4]);
@@ -65,7 +77,15 @@ describe('gestos', () => {
 
 describe('arquivos do andar', () => {
   it('toda mesa tem cadeira e caneca soltas', () => {
-    for (const m of [ficha.equipe, ficha.direcao]) expect(Object.keys(m.xicaras)).toHaveLength(m.postos.length);
+    for (const m of [...ARRANJOS.map((a) => ficha[a]), ficha.direcao]) expect(Object.keys(m.xicaras)).toHaveLength(m.postos.length);
+  });
+  it('cada arranjo tem seis mesas e caminho das duas portas até todas', () => {
+    for (const a of ARRANJOS) { const { postos, rotas } = ficha[a]; expect(postos).toHaveLength(6); for (const porta of ['1', '-1'] as const) { expect(rotas[porta]).toHaveLength(6); for (const r of rotas[porta]) expect(r.length).toBeGreaterThan(0); } }
+  });
+  it('a primeira leva traz só o prédio e os arranjos de quem está lá', () => {
+    expect(primeiraLeva([])).toEqual(['predio', 'recepcao', 'terreno', 'direcao']);
+    expect(primeiraLeva([0, 2, 4, 3])).toEqual(['predio', 'recepcao', 'terreno', 'direcao', 'equipe-bancada', 'equipe-duplas']);
+    expect(primeiraLeva([1, 5])).toContain('anexo');
   });
   it('todo lugar de descanso tem caminho até ele', () => { for (const l of ficha.lugares) expect(l.rota.length).toBeGreaterThan(0); });
 });

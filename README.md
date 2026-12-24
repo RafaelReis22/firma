@@ -4,7 +4,7 @@ Um escritório em 3D que mostra os agentes do Claude Code trabalhando no seu com
 
 > **In English:** Firma is a 3D office that shows your Claude Code agents at work. Each person is an agent: lamp on means working, amber lamp and raised hand means it needs you. It runs on your own machine, reads `~/.claude` without changing it, and sends nothing anywhere. Try the [demo](https://rafaelreis22.github.io/firma/), which is in English and Portuguese. The rest of this page is in Portuguese.
 
-[![Vista de cima do escritório: salas com gente nas mesas, corredor, recepção com a placa Firma, academia e rua em volta](packages/cena/assets/capa.webp)](https://rafaelreis22.github.io/firma/)
+[![Vista de cima do escritório: salas com gente nas mesas, recepção com a placa Firma, oficina com o globo de luz, academia e rua em volta, de noite](packages/cena/assets/capa.webp)](https://rafaelreis22.github.io/firma/)
 
 **[Abrir o demo](https://rafaelreis22.github.io/firma/)**. Não precisa instalar nada, e os dados são fictícios.
 
@@ -22,6 +22,7 @@ Um escritório em 3D que mostra os agentes do Claude Code trabalhando no seu com
 - **Ir até quem precisa de você** com a tecla `N`. A resposta ainda é no terminal.
 - **Trocar o 3D por uma lista** com a tecla `L`. Ela traz a mesma informação e funciona só com teclado.
 - **Escrever em "Abrir…"** (tecla `/`): "quem precisa de mim", o nome de um agente, uma sala, a daily.
+- **Abrir a Central** com a tecla `C` ou clicando no globo: um holograma sobre a mesa da Oficina que mostra um agente, o prédio, o que está rodando ou o robô peça por peça. Ela só mostra e não gasta uso.
 - **Dar uma tarefa somente leitura**, ler a resposta na tela e parar no meio.
 
 ## Como rodar

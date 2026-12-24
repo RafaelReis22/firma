@@ -19,7 +19,7 @@ Duas regras guiam o resto: **parecer real** e **nunca mentir sobre o estado**. N
 
 ## 3. O que a v1 faz
 
-**Faz:** mostra todas as sessões abertas no computador, sem instalar nada no Claude Code; uma sala por departamento, sala do chefe e sala de reunião; estado na luz, no corpo e nas telas; cartão de ponto; lista em texto equivalente; aviso "precisa de você"; quadros com conteúdo verdadeiro; daily montada do histórico; campo "Abrir…"; tarefa somente leitura, com resposta na tela e botão de parar; demo em português e inglês, com versão para celular.
+**Faz:** mostra todas as sessões abertas no computador, sem instalar nada no Claude Code; uma sala por departamento, sala do chefe e sala de reunião; estado na luz, no corpo e nas telas; cartão de ponto; lista em texto equivalente; aviso "precisa de você"; quadros com conteúdo verdadeiro; daily montada do histórico; campo "Abrir…"; Central, que mostra o mesmo em holograma; tarefa somente leitura, com resposta na tela e botão de parar; demo em português e inglês, com versão para celular.
 
 **Não faz ainda:** agentes da nuvem, aprovar pela tela, gravar o que aconteceu, uso do plano (v1.1); reunião em que agentes conversam, voz, replay, telão, primeira pessoa, pausar (v1.2).
 
@@ -98,7 +98,7 @@ O registro traz `status` (`busy`, `idle`, `waiting`, `shell`) e `waitingFor`. Li
 ```
 packages/contrato/src/   contrato.ts, catalogo.ts, encontros.ts
 packages/contrato/fitas/ leituras-reais.jsonl e fita-exemplo.jsonl
-packages/cena/src/       Cena.tsx e motor/ (andar, gente, vida, câmera, quadros, carga)
+packages/cena/src/       Cena.tsx, motor/ (andar, gente, vida, câmera, quadros, carga) e central/ (o holograma)
 packages/cena/assets/    modelos, luz, texturas, fonte e CREDITOS.md
 packages/cena/modelos/   scripts que geram os modelos (ver LEIAME.md)
 apps/servidor/src/       leitor/ normalizador/ escritorio/ comandos/ http/
@@ -209,9 +209,9 @@ Código de acesso: 128 bits, aparece no terminal e vale um uso. Cookie `HttpOnly
 | Download até a cena aparecer | 6 MB; capa até 180 KB |
 | Primeira imagem a 10 Mb/s | capa em 1 s; cena em 6 s |
 
-A cena baixa em três levas: prédio e luz do tema em uso; quem está presente e os movimentos de trabalho; os outros corpos, convivência, academia e movimentos de descanso. A luz do outro tema só baixa se o tema mudar.
+A cena baixa em levas: prédio, recepção, rua, Direção e até dois arranjos de mesas das salas com gente, com a luz do tema em uso; quem está presente e os movimentos de trabalho; o resto das salas de equipe, os cantos dos times e a reunião; os outros corpos; por fim, Oficina, convivência, academia e movimentos de descanso. A luz do outro tema só baixa se o tema mudar.
 
-Medido em 23/12/2026, a 10 Mb/s e 1440×900, numa máquina sem placa de vídeo: capa em 1 s; prédio baixado em 4 a 4,5 s, com 4,2 MB; primeiro desenho entre 8 e 11 s, porque o processador fez o papel da placa. Falta medir com placa e com 20 agentes [S].
+Medido em 23/12/2026 no demo, a 10 Mb/s e 1440×900, numa máquina sem placa de vídeo: primeira leva em 4 s, com 4,5 MB, a capa inclusa; primeiro desenho em 6,5 s; 13 MB ao todo com um tema só. O pacote do demo tem 17 MB, porque leva os dois temas. Com o prédio de oito salas, um quadro faz 305 desenhos e 0,9 milhão de triângulos; o teto é de 550 e 1,2 milhão. Falta medir quadros por segundo com placa e com 20 agentes [S].
 
 ## 13. Portas e scripts
 

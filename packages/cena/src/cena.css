@@ -9,6 +9,8 @@
 .cena__nome--sel { outline: 2px solid #1746c9; }
 .cena__etiquetas .cena__placa { background: #16211ddb; color: #eef1e8; font-size: 13px; font-weight: 700; padding: 4px 8px; }
 .cena__placa b { display: inline-block; min-width: 16px; margin-left: 6px; padding: 0 4px; border-radius: 8px; background: #ffd38a; color: #1c2a25; text-align: center; }
+.cena__placa i { margin-left: 7px; padding: 1px 6px; border-radius: 8px; background: #eef1e826; font-style: normal; font-weight: 600; font-size: 12px; }
+.cena__placa--andamento i { background: #ffd38a; color: #1c2a25; }
 .cena__placa--chama b, .cena__etiquetas .cena__placa--chama { background: #f2a31b; color: #1c2a25; }
 .cena__modos { position: absolute; right: 16px; bottom: 16px; display: flex; padding: 3px; border-radius: 6px; background: #edefe6; }
 .cena__modos button { min-height: 38px; padding: 0 14px; border: 0; border-radius: 4px; background: none; color: #1c2a25; font: 600 13px 'Archivo Variable', Archivo, sans-serif; cursor: pointer; }

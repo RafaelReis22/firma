@@ -1,5 +1,5 @@
-import { APARENCIA, SELO_DAILY, TEXTO_DA_DAILY, daily, duracao, frase, nomeDe } from '@firma/contrato';
-import type { Agente, EstadoEscritorio, Idioma } from '@firma/contrato';
+import { APARENCIA, SELO_DAILY, TEXTO_DA_DAILY, TEXTO_DA_SITUACAO, TEXTO_DO_RESULTADO, TIPOS_DE_ENCONTRO, daily, duracao, frase, nomeDe } from '@firma/contrato';
+import type { Agente, Encontro, EstadoEscritorio, Idioma } from '@firma/contrato';
 import * as THREE from 'three';
 
 // Tudo o que aparece escrito ou desenhado dentro da cena. Só entra dado do estado; o resto é desenho sem número nem texto.
@@ -33,7 +33,7 @@ export function cortar(g: Pick<G, 'measureText'>, t: string, w: number): string 
   return `${t.trimEnd()}…`;
 }
 /** Traço de caneta: treme um pouco e passa duas vezes. */
-function caneta(g: G, cor: string, grosso = 5, semente = 7) {
+export function caneta(g: G, cor: string, grosso = 5, semente = 7) {
   const r = sorteio(semente), t = (n: number) => (r() - 0.5) * n;
   const usar = () => { g.strokeStyle = g.fillStyle = cor; g.lineWidth = grosso; g.lineCap = g.lineJoin = 'round'; };
   const risca = (...p: number[]) => {
@@ -53,7 +53,7 @@ function caneta(g: G, cor: string, grosso = 5, semente = 7) {
     fala: (s: string, x: number, y: number, tam: number, max = 9999, meio = false) => { usar(); g.font = `400 ${tam}px ${MAO}`; g.textBaseline = 'alphabetic'; g.textAlign = meio ? 'center' : 'left'; g.fillText(cortar(g, s, max), x, y); g.textAlign = 'left'; },
   };
 }
-function folhaDe(g: G, e: Estilo): void {
+export function folhaDe(g: G, e: Estilo): void {
   const W = g.canvas.width, H = g.canvas.height;
   fundo(g, e.papel);
   if (!e.malha) return;
@@ -117,6 +117,21 @@ export function agoraMesmo(g: G, agentes: Agente[], idioma: Idioma, e: Estilo): 
   });
 }
 export interface SalaNaPlanta { nome: string; col: number; lin: number; ativa: boolean; mesas: { x: number; y: number; estado: 'vaga' | 'acesa' | 'chamando' | 'quieta' }[] }
+const COR_DO_CARTAO = { fila: '#8fa0c4', fazendo: '#ffc400', chama: AMBAR, entregue: '#7fd3a0' };
+/** Mural de feltro: um cartão por agente, na coluna da situação dele. */
+export function cartoes(g: G, estado: EstadoEscritorio, idioma: Idioma): void {
+  const W = g.canvas.width, H = g.canvas.height, r = sorteio(9), pt = idioma === 'pt', d = daily(estado), livres = Object.values(estado.agentes).filter((a) => a.estado === 'ocioso'), LIN = 4; fundo(g, '#2b3140');
+  const de = (l: Agente[]) => l.map((a) => ({ nome: nomeDe(a, idioma), sub: frase(a, idioma), sala: a.sala ?? 0 })), cols = [[pt ? 'Livres' : 'Free', de(livres), COR_DO_CARTAO.fila], [TEXTO_DA_DAILY.andando[idioma], de(d.andando), COR_DO_CARTAO.fazendo], [TEXTO_DA_DAILY.travados[idioma], de(d.travados), COR_DO_CARTAO.chama], [TEXTO_DA_DAILY.terminaram[idioma], d.terminaram.slice(-8).map((s) => ({ nome: s.titulo ?? (pt ? 'Subagente' : 'Subagent'), sub: '', sala: 1 })), COR_DO_CARTAO.entregue]] as const;
+  const lado = cols.map(([, l]) => Math.max(1, Math.ceil(l.length / LIN))), cw = Math.min(330, (W - 60 - 3 * 34) / lado.reduce((a, b) => a + b)), ch = (H - 118) / LIN - 14; let x = 30;
+  cols.forEach(([nome, l, cor], i) => {
+    const w = lado[i]! * cw; g.fillStyle = cor; g.fillRect(x, 74, w - 12, 6); g.fillStyle = BRANCO; g.font = `400 46px ${MAO}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(cortar(g, nome, w - 12), x, 56);
+    l.forEach((a, j) => {
+      const px = x + Math.floor(j / LIN) * cw, py = 98 + (j % LIN) * (ch + 14), lw = cw - 14; g.save(); g.translate(px + lw / 2, py + ch / 2); g.rotate((r() - 0.5) * 0.035); g.fillStyle = '#0005'; g.fillRect(-lw / 2 + 4, -ch / 2 + 6, lw, ch); g.fillStyle = '#f6f2e6'; g.fillRect(-lw / 2, -ch / 2, lw, ch); g.fillStyle = PAPEIS[a.sala % PAPEIS.length]!; g.fillRect(-lw / 2, -ch / 2, lw, 13);
+      g.fillStyle = TINTA; g.font = `400 34px ${MAO}`; g.textBaseline = 'middle'; g.fillText(cortar(g, a.nome, lw - 24), -lw / 2 + 12, a.sub ? -6 : 8); if (a.sub) { g.font = `400 24px ${MAO}`; g.fillStyle = '#4a5266'; g.fillText(cortar(g, a.sub, lw - 24), -lw / 2 + 12, 28); }
+      g.fillStyle = VERMELHO; g.beginPath(); g.arc(0, -ch / 2 + 6, 6, 0, 7); g.fill(); g.restore();
+    }); x += w + 34;
+  });
+}
 /** Planta do andar: sala com gente trabalhando fica destacada, um ponto por agente. */
 export function planta(g: G, salas: SalaNaPlanta[], colunas: number, idioma: Idioma, e: Estilo): void {
   const W = g.canvas.width, H = g.canvas.height, k = caneta(g, e.tinta, 4, 23), y0 = 116, cw = (W - 80 - (colunas - 1) * 6) / colunas, ch = (H - y0 - 60) / 2;
@@ -145,6 +160,21 @@ export function telaoDaDaily(g: G, estado: EstadoEscritorio, idioma: Idioma): vo
   });
 }
 
+/** Telão durante uma passagem de trabalho: quem o chefe chamou de uma vez, com a tarefa e o resultado de cada um. */
+export function telaoDaPassagem(g: G, e: Encontro, idioma: Idioma): void {
+  const W = g.canvas.width, H = g.canvas.height, pt = idioma === 'pt', cor = { trabalhando: '#ffd21f', entregou: '#7fd0a0', falhou: '#ff9d8a' } as const;
+  fundo(g, '#0c1a4a'); g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.font = `800 58px ${LETRA}`; g.fillText(cortar(g, TIPOS_DE_ENCONTRO.passagem.nome[idioma], W - 420), 48, 70); g.textAlign = 'right'; g.font = `700 34px ${LETRA}`; g.fillStyle = '#ffd21f'; g.fillText(TEXTO_DA_SITUACAO[e.situacao][idioma], W - 48, 72); g.textAlign = 'left'; g.fillRect(48, 122, W - 96, 5);
+  const cabe = Math.floor((H - 170) / 74); e.participantes.slice(0, cabe).forEach((p, i) => {
+    const y = 172 + i * 74, resto = i === cabe - 1 && e.participantes.length > cabe; g.fillStyle = resto ? '#fff' : cor[p.resultado]; g.beginPath(); g.arc(62, y, 11, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 36px ${LETRA}`; g.fillText(cortar(g, resto ? `${pt ? 'e mais' : 'and'} ${e.participantes.length - i}` : (p.titulo ?? (pt ? 'Subagente' : 'Subagent')), W - 400), 92, y);
+    if (!resto) { g.textAlign = 'right'; g.font = `400 30px ${LETRA}`; g.fillText(TEXTO_DO_RESULTADO[p.resultado][idioma], W - 48, y); g.textAlign = 'left'; }
+  });
+}
+/** Clarão âmbar em cima da mesa de quem precisa de você. */
+export function brilho(): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d')!, d = g.createRadialGradient(64, 64, 2, 64, 64, 64); for (const [k, a] of [[0, 0.95], [0.18, 0.62], [0.5, 0.2], [1, 0]] as const) d.addColorStop(k, `rgba(255,150,24,${a})`);
+  g.fillStyle = d; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+
 // ---------- telas das mesas
 export function telaCentral(g: G, a: Agente, idioma: Idioma, agora: number): void {
   const W = g.canvas.width, H = g.canvas.height, e = H / 360, v = APARENCIA[a.estado], alerta = v.tela === 'alerta';
@@ -169,7 +199,10 @@ export function reflexo(g: G): void {
   const W = g.canvas.width, H = g.canvas.height; g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(220,235,255,.10)'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.13)';
   for (const [a, b] of [[0.05, 0.26], [0.34, 0.42]] as const) { g.beginPath(); g.moveTo(W * a, H); g.lineTo(W * b, H); g.lineTo(W * (b + 0.5), 0); g.lineTo(W * (a + 0.5), 0); g.fill(); }
 }
-export function letreiro(g: G): void { fundo(g, '#e6e3dc'); g.fillStyle = '#0c1a4a'; g.font = `800 200px ${LETRA}`; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText('Firma', g.canvas.width / 2, g.canvas.height / 2 + 14); g.textAlign = 'left'; }
+export function letreiro(g: G): void { // a placa da entrada: letras acesas, com halo
+  const W = g.canvas.width, H = g.canvas.height; fundo(g, '#0a1230'); g.font = `800 ${H * 0.74}px ${LETRA}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#5b9dff';
+  for (const [b, cor] of [[H * 0.22, '#5b9dff'], [H * 0.09, '#cfe2ff'], [0, '#fff']] as const) { g.shadowBlur = b; g.fillStyle = cor; g.fillText('Firma', W / 2, H * 0.54); } g.shadowBlur = 0; g.textAlign = 'left';
+}
 export function jogo(g: G): void {
   const W = g.canvas.width, H = g.canvas.height; fundo(g, '#151b3a'); g.fillStyle = '#2b3568'; for (let y = 14; y < H; y += 34) g.fillRect(W / 2 - 3, y, 6, 18);
   g.fillStyle = '#ffd21f'; g.fillRect(46, H * 0.34, 16, 96); g.fillStyle = '#7fc4ff'; g.fillRect(W - 62, H * 0.48, 16, 96); g.fillStyle = '#fff'; g.beginPath(); g.arc(W * 0.63, H * 0.42, 11, 0, 7); g.fill();

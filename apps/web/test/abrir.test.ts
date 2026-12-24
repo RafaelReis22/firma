@@ -23,8 +23,24 @@ test.each([
   ['sala de segurança dos dados', { tipo: 'sala', sala: 5 }],
   ['sala do chefe', { tipo: 'sala', sala: 0 }],
   ['projeto loja-online', { tipo: 'projeto', projeto: 'loja-online' }],
+  ['cadê o robozinho?', { tipo: 'malote' }],
+  ['abrir o MALOTE', { tipo: 'malote' }],
+  ['mostra o prédio aí', { tipo: 'predio' }],
+  ['the floor plan', { tipo: 'predio' }],
+  ['quem tá trabalhando', { tipo: 'rodando' }],
+  ["what's running?", { tipo: 'rodando' }],
+  ['como funciona isso', { tipo: 'arquitetura' }],
+  ['arquitetura', { tipo: 'arquitetura' }],
+  ['migracao tabela', { tipo: 'agente', id: 'demo-pedidos:b1' }],
 ] as [string, object][])('%s', (texto, achado) => {
   expect(interpretar(texto, cheio)).toMatchObject({ tipo: 'achou', achado });
+});
+
+test('uma sala de Arquitetura aberta vence a explicação da Firma', () => {
+  const chefe = Object.values(cheio.agentes)[0]!;
+  const comSala = { ...cheio, agentes: { ...cheio.agentes, x: { ...chefe, id: 'x', titulo: 'Desenhar o domínio', departamento: 'arquitetura' as const, departamentoDaSala: 'arquitetura' as const, sala: 9, mesa: 0 } } };
+  expect(interpretar('arquitetura', comSala)).toEqual({ tipo: 'achou', achado: { tipo: 'sala', sala: 9 } });
+  expect(interpretar('arquitetura da firma', comSala)).toMatchObject({ tipo: 'achou', achado: { tipo: 'arquitetura' } });
 });
 
 test('empate mostra as opções e não abre nada', () => {

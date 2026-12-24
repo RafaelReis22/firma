@@ -76,6 +76,11 @@
   justify-self: end;
 }
 
+.topo__central {
+  border: 1px solid var(--barra-linha);
+  font-weight: 600;
+}
+
 .topo__lista > kbd {
   margin-left: 4px;
 }

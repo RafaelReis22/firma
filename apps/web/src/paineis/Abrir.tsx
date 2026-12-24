@@ -28,7 +28,9 @@ function mostrar(achado: Achado, s: Loja) {
     case 'precisa':
       s.selecionar(null);
       return s.irAoProximo();
-    case 'tarefas': case 'entregas':
+    case 'predio': return s.verAndar();
+    case 'arquitetura': case 'malote': return s.abrirCentral(achado);
+    case 'rodando': case 'tarefas': case 'entregas':
       s.selecionar(null);
       return s.mostrarAba('agentes');
     case 'daily': case 'falta': case 'passagens':

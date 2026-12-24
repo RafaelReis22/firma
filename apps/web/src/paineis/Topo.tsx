@@ -9,7 +9,7 @@ function Situacao() {
   return <span className="selo">{demo ? t.demonstracao : t.aoVivo}</span>;
 }
 
-export function Topo({ lista }: { lista: { aberta: boolean; alternar: () => void } | null }) {
+export function Topo({ lista, abrirCentral }: { lista: { aberta: boolean; alternar: () => void } | null; abrirCentral: (() => void) | null }) {
   const t = useTextos();
   const { estado, idioma, trocarIdioma } = useLoja((s) => s);
   const conta = estado && contar(estado);
@@ -27,6 +27,7 @@ export function Topo({ lista }: { lista: { aberta: boolean; alternar: () => void
         </p>
       )}
       {lista && <button type="button" className="topo__lista" aria-expanded={lista.aberta} aria-controls="painel" onClick={lista.alternar}>{t.lista} <kbd aria-hidden="true">L</kbd></button>}
+      {abrirCentral && <button type="button" className="topo__lista topo__central botao-central" onClick={abrirCentral}>{t.central}</button>}
     </header>
   );
 }

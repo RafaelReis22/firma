@@ -81,8 +81,9 @@ Saída com erro, acima de 4 MB ou fora do formato esperado conta como falha.
 | `criarFonteSse()` | Lê o SSE; cada evento passa por `lerEvento()` | Tenta de novo em 3 s; instantâneo de outra versão vira "sem conexão" |
 | `criarLoja()` | Estado, seleção, foco, filtro | Sem conexão, o relógio para |
 | `Cartao` | Cartão de ponto | Quem saiu continua legível, com "Saiu às" |
-| `Lista`, `useAtalhos()` | Texto equivalente; teclas N, L e Esc | Sem WebGL, no celular ou com a cena quebrada: só a lista |
+| `Lista`, `useAtalhos()` | Texto equivalente; teclas N, L, C e Esc | Sem WebGL, no celular ou com a cena quebrada: só a lista |
 | `Abrir` | "Abrir…", tecla `/` | Vence a palavra mais longa; empate mostra opções |
+| `Central`, `vistaDaCentral()` | Os mesmos pedidos do "Abrir…", mostrados em holograma, tecla C | Só mostra e leva até o lugar. O aviso de quem precisa fica por cima. Sem WebGL, o botão não aparece |
 | `DarTarefa`, `TarefaLancada` | Pedir, conferir, ler e parar | `problemaDoTexto()` usa as regras do contrato antes de enviar |
 | `criarFonteFita()`, `criarDemo()` | Demo, em português e inglês | Uma linha reprovada derruba a fita |
 
@@ -94,9 +95,26 @@ O build com `__DEMO__` sai em `dist-demo`, sem SSE e sem comandos. Cada build le
 
 | Arquivo de `motor/` | Cuida de |
 |---|---|
-| `recursos.ts` | Baixar em três levas (BASE §12) |
+| `recursos.ts` | Baixar em levas (BASE §12) |
+| `plano.ts` | Onde fica cada sala, que arranjo e que canto ela tem |
+| `superficie.ts` | Cores, luz gravada e luminária de cada mesa |
 | `andar.ts` | Prédio, salas, telas, quadros, etiquetas, dia e noite |
 | `gente.ts`, `gestos.ts`, `vida.ts` | Andar, sentar, trabalhar e descansar |
 | `camera.ts` | Voar entre vistas, mover e girar |
-| `desenhos.ts` | O que aparece em telas e quadros |
+| `oficina.ts`, `gancho.ts` | Mesa redonda, globo, Malote, Gancho e as estações |
+| `palco.ts` | Entrega a mesa da Oficina e o quadro a quem quiser desenhar em cima dela; avisa do clique nos globos |
+| `desenhos.ts`, `telas-oficina.ts` | O que aparece em telas e quadros |
 | `visual.ts` | Tempo mínimo de cada visual; `aguardando` não espera |
+
+### Central
+
+`packages/cena/src/central/`, exportada em `@firma/cena/central`. É um pedaço à parte, com 28 KB comprimidos, que só baixa quando a Central abre; fechada, ficam os dois globos. Recebe a vista pronta, com os textos do contrato, e avisa no que a pessoa clicou.
+
+| Arquivo | Cuida de |
+|---|---|
+| `central.ts` | Abrir, voar até a mesa, fechar, dedo, mouse e setas. Com a cena, desenha no quadro dela; no celular, numa tela própria |
+| `palco.ts`, `vistas.ts` | O que fica na mesa e cada coisa que se abre |
+| `nucleo.ts` | O globo de janelas, o anel dos times e o da última hora |
+| `planta.ts` | O prédio em linhas e as contas dos anéis, sem placa de vídeo |
+| `malote.ts`, `pessoa.ts` | O robô em peças e o agente em luz, com o mesmo corpo e gesto da cena |
+| `luz.ts`, `papel.ts`, `textos.ts` | Linhas, brilho, texto desenhado e os poucos rótulos próprios |
