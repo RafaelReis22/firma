@@ -104,7 +104,7 @@ export interface Pedido {
   motivo: (typeof MOTIVOS_PEDIDO)[number];
   ferramenta: string | null;
   alvo: string | null;
-  /** false = só dá para responder no terminal (sempre false na v1). */
+  /** false = só dá para responder no Claude Code (sempre false na v1). */
   respondivel: boolean;
 }
 
@@ -357,12 +357,22 @@ export function reduzir(atual: EstadoEscritorio, evento: EventoEscritorio): Esta
   }
 }
 
+export type Grupo = 'precisa' | 'trabalhando' | 'parou' | 'disponivel' | 'sem_noticia';
+/** Em que pé o agente está. Topo, lista, quadro, placas e Central perguntam aqui, para nunca dizerem números diferentes. */
+export function grupoDe(a: Pick<Agente, 'estado' | 'ferramenta'>): Grupo {
+  if (APARENCIA[a.estado].luz === 'chamando') return 'precisa';
+  if (a.estado === 'ocioso') return 'disponivel';
+  if (a.estado === 'sem_sinal') return 'sem_noticia';
+  // Uma ferramenta que falha não para ninguém: ele tenta de novo. Sem ferramenta, foi a tarefa inteira que falhou.
+  return a.estado === 'erro' && a.ferramenta === null ? 'parou' : 'trabalhando';
+}
+
 /** Contagem única para topo, aba e leitor de tela. */
 export function contar(estado: EstadoEscritorio): { total: number; trabalhando: number; precisam: number; bloqueados: number; semMesa: number } {
   const todos = Object.values(estado.agentes);
   return {
     total: todos.length,
-    trabalhando: todos.filter((a) => APARENCIA[a.estado].luz === 'acesa').length,
+    trabalhando: todos.filter((a) => grupoDe(a) === 'trabalhando').length,
     precisam: todos.filter((a) => a.estado === 'aguardando').length,
     bloqueados: todos.filter((a) => a.estado === 'bloqueado').length,
     semMesa: todos.filter((a) => a.mesa === null).length,
@@ -420,9 +430,9 @@ export function frase(a: Pick<Agente, 'estado' | 'ferramenta' | 'alvo' | 'detalh
     case 'pesquisando': return com('Pesquisando', 'Searching');
     case 'usando': return a.ferramenta === 'SendMessage' ? (pt ? 'Falando com outro agente' : 'Messaging another agent') : com('Usando', 'Using');
     case 'aguardando': {
-      if (a.pedido?.motivo === 'pergunta') return pt ? 'Fez uma pergunta no terminal' : 'Asked a question in the terminal';
-      if (a.pedido?.motivo === 'dialogo') return pt ? 'Há um diálogo aberto no terminal' : 'A dialog is open in the terminal';
-      if (alvo === null || a.pedido?.motivo !== 'permissao') return pt ? 'Espera sua resposta no terminal' : 'Waiting for your answer in the terminal';
+      if (a.pedido?.motivo === 'pergunta') return pt ? 'Fez uma pergunta no Claude Code' : 'Asked a question in Claude Code';
+      if (a.pedido?.motivo === 'dialogo') return pt ? 'Há um diálogo aberto no Claude Code' : 'A dialog is open in Claude Code';
+      if (alvo === null || a.pedido?.motivo !== 'permissao') return pt ? 'Espera sua resposta no Claude Code' : 'Waiting for your answer in Claude Code';
       const editar = a.ferramenta === 'Edit' || a.ferramenta === 'Write' || a.ferramenta === 'NotebookEdit';
       const verbo = a.ferramenta === 'Bash' ? ['rodar', 'run'] : editar ? ['editar', 'edit'] : a.ferramenta === 'Read' ? ['ler', 'read'] : ['usar', 'use'];
       return pt ? `Quer ${verbo[0]} ${alvo}` : `Wants to ${verbo[1]} ${alvo}`;

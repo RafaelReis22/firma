@@ -1,4 +1,4 @@
-import { APARENCIA } from '@firma/contrato';
+import { grupoDe } from '@firma/contrato';
 import type { Agente, Idioma } from '@firma/contrato';
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -142,7 +142,7 @@ class Globo {
     const base = new THREE.Mesh(disco.setAttribute('color', new THREE.BufferAttribute(cores, 3)), new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, clippingPlanes: (material as THREE.Material).clippingPlanes })); base.position.y = 0.762 - 1.01; fora.add(dentro, base); return fora;
   }
   acender(agentes: Agente[]): void {
-    const cores = new Map<number, string>(); for (const a of agentes) { const { luz } = APARENCIA[a.estado]; if (luz !== 'acesa' && luz !== 'chamando') continue; let n = sorteDe(a.id) % this.#n; while (cores.has(n) && cores.size < this.#n) n = (n + 1) % this.#n; cores.set(n, luz === 'chamando' ? '#f2a31b' : '#ffd86b'); }
+    const cores = new Map<number, string>(); for (const a of agentes) { const grupo = grupoDe(a); if (grupo !== 'trabalhando' && grupo !== 'precisa') continue; let n = sorteDe(a.id) % this.#n; while (cores.has(n) && cores.size < this.#n) n = (n + 1) % this.#n; cores.set(n, grupo === 'precisa' ? '#f2a31b' : '#ffd86b'); }
     const c = new THREE.Color(); for (let i = 0; i < this.#n; i++) this.#janelas.setColorAt(i, c.set(cores.get(i) ?? '#17357c')); this.#janelas.instanceColor!.needsUpdate = true;
   }
   passo(dt: number): void { this.#gira.rotation.y += dt * 0.22; if (this.#irmao) this.#irmao.rotation.y = this.#gira.rotation.y; }

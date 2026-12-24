@@ -10,7 +10,8 @@ Primeira versão pública: um escritório em 3D para ver os agentes do Claude Co
 
 ### Adicionado
 
-- Sessões abertas no terminal aparecem sem instalar nem configurar nada no Claude Code.
+- Sessões abertas no terminal e no aplicativo do computador aparecem sem instalar nem configurar nada no Claude Code.
+- Topo, lista, quadro, placas e Central contam quem trabalha pela mesma regra. Tarefa que falhou de vez fica em "Parou com erro".
 - Prédio com salas por departamento, sala do chefe, reunião, recepção, oficina, convivência e academia, de dia e de noite.
 - Salas de equipe com mesas frente a frente em três arranjos, e um canto próprio para cada time.
 - Luminária acesa na mesa de quem trabalha e âmbar na de quem precisa de você.

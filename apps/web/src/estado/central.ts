@@ -1,4 +1,4 @@
-import { APARENCIA, DEPARTAMENTOS, TEXTO_DA_SAIDA, TEXTO_DA_SITUACAO, contar, daily, encontros, frase, nomeDe } from '@firma/contrato';
+import { APARENCIA, DEPARTAMENTOS, TEXTO_DA_SAIDA, TEXTO_DA_SITUACAO, contar, daily, encontros, frase, grupoDe, nomeDe } from '@firma/contrato';
 import type { Agente, EstadoEscritorio, Idioma, Saida } from '@firma/contrato';
 import type { Desenho, Linha, Lista, Tom, VistaDaCentral } from '@firma/cena/central';
 import { horaCurta } from '../idiomas/hora.ts';
@@ -15,7 +15,7 @@ export type PedidoNaCentral = Achado | { tipo: 'repouso' };
 export const PRONTOS = [{ tipo: 'rodando' }, { tipo: 'precisa' }, { tipo: 'falta' }, { tipo: 'predio' }, { tipo: 'arquitetura' }, { tipo: 'malote' }] as const satisfies Achado[];
 const ICONES: Desenho[] = ['rodando', 'precisa', 'quadro', 'predio', 'arquitetura', 'malote'];
 
-const tomDe = (a: Agente): Tom => ({ acesa: 'acesa', chamando: 'chama', fraca: 'quieta', apagada: 'quieta' } as const)[APARENCIA[a.estado].luz];
+const tomDe = (a: Agente): Tom => ({ precisa: 'chama', trabalhando: 'acesa', parou: 'quieta', disponivel: 'quieta', sem_noticia: 'quieta' } as const)[grupoDe(a)];
 const linhaDe = (a: Agente, idioma: Idioma): Linha => ({ id: a.id, nome: nomeDe(a, idioma), texto: tomDe(a) === 'chama' ? pedidoPorExtenso(a, idioma) : frase(a, idioma), hora: null, tom: tomDe(a) });
 const linhaDaSaida = (s: Saida, idioma: Idioma): Linha => ({ id: s.id, nome: nomeDe({ titulo: s.titulo, papel: 'subagente' }, idioma), texto: TEXTO_DA_SAIDA[s.motivo][idioma], hora: horaCurta(s.saiuEm, idioma), tom: 'saiu' });
 const trabalhando = (estado: EstadoEscritorio) => Object.values(estado.agentes).filter((a) => tomDe(a) === 'acesa').sort((a, b) => a.entrouEm.localeCompare(b.entrouEm) || a.id.localeCompare(b.id));

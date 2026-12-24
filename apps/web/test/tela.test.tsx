@@ -140,7 +140,7 @@ test('pedido acende a faixa e a aba; ao negar no terminal, os dois somem', async
   await mudar(() => { entrou('a', 'Chefe'); entrou('a:1', 'Migração de pedidos'); });
   expect(document.title).toBe('Firma');
   await mudar(() => pediu('a:1', 'npm run migrate'));
-  expect(document.querySelector('.faixa__texto')!.textContent).toBe('Migração de pedidos: Quer rodar npm run migrate. Responda no terminal.');
+  expect(document.querySelector('.faixa__texto')!.textContent).toBe('Migração de pedidos: Quer rodar npm run migrate. Responda no Claude Code.');
   expect(document.querySelector('.so-leitor')!.textContent).toContain('Precisa de você: Migração de pedidos');
   expect(document.title).toBe('(1) Precisa de você · Firma');
   await mudar(() => estado('a:1', 'ocioso'));
@@ -162,7 +162,7 @@ test('com três pedidos, cada N leva à pessoa seguinte e a faixa diz qual é', 
   expect(cena().selecionadoId).toBe('b');
 });
 
-test('bloqueio de uso também chama, sem mandar responder no terminal', async () => {
+test('bloqueio de uso também chama, sem mandar responder no Claude Code', async () => {
   const { mudar, entrou, estado } = await abrir();
   await mudar(() => { entrou('a', 'Chefe'); estado('a', 'bloqueado', null, 'limite'); });
   expect(document.querySelector('.faixa__texto')!.textContent).toBe('Chefe: Parado: limite de uso atingido.');
@@ -252,7 +252,7 @@ test('Central: clicar no holograma abre a pessoa, e o botão leva até a mesa', 
   await vi.waitFor(() => expect(naTela.holograma).not.toBeNull());
   await mudar(() => naTela.holograma!.op.aoEscolher({ tipo: 'ficha', n: 0 }));
   const pessoas = within(screen.getByRole('list', { name: 'Who is in this view' }));
-  expect(pessoas.getAllByRole('button').map((b) => b.textContent)).toEqual(['Cart page']);
+  expect(pessoas.getAllByRole('button').map((b) => b.textContent)).toEqual(['Boss', 'Cart page']);
   await mudar(() => naTela.holograma!.op.aoEscolher({ tipo: 'agente', id: 'a:1' }));
   await usuario.click(screen.getByRole('button', { name: 'Go to the desk' }));
   expect(screen.queryByRole('region', { name: 'Central' })).toBeNull();

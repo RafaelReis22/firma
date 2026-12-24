@@ -72,11 +72,11 @@ O que a v1 precisa fazer, para quem, e como saber que ficou pronto.
 
 **P1.** Percebo quem precisa de mim, para responder logo.
 
-- **CA-US04-1** [A] Dado um subagente trabalhando, quando ele pede permissão, então em até 1 s só ele levanta a mão, e a faixa e o título da aba avisam. A faixa diz o que ele quer e "Responda no terminal".
-- **CA-US04-2** [A] Dado um pedido aberto, quando nego no terminal, então em até 1 s a mão baixa e os dois avisos somem.
-- **CA-US04-3** [M] Dado um pedido aberto, quando aprovo no terminal, então acontece o mesmo em até 1 s.
+- **CA-US04-1** [A] Dado um subagente trabalhando, quando ele pede permissão, então em até 1 s só ele levanta a mão, e a faixa e o título da aba avisam. A faixa diz o que ele quer e "Responda no Claude Code".
+- **CA-US04-2** [A] Dado um pedido aberto, quando nego no Claude Code, então em até 1 s a mão baixa e os dois avisos somem.
+- **CA-US04-3** [M] Dado um pedido aberto, quando aprovo no Claude Code, então acontece o mesmo em até 1 s.
 - **CA-US04-4** [A] (limite) Dadas três sessões com pedido, quando aperto N, então a câmera vai a uma pessoa e a faixa mostra "1 de 3". Cada N leva à seguinte.
-- **CA-US04-5** [A] (erro) Dado um pedido sem dono identificável, quando passa 1 s, então quem levanta a mão é a sessão principal, com "Espera sua resposta no terminal".
+- **CA-US04-5** [A] (erro) Dado um pedido sem dono identificável, quando passa 1 s, então quem levanta a mão é a sessão principal, com "Espera sua resposta no Claude Code".
 - **CA-US04-6** [A] Dado qualquer pedido, quando abro o cartão, então não há botão de aprovar nem de negar.
 
 ## US-05: Dar uma tarefa e ler a resposta

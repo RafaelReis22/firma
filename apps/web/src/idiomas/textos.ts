@@ -25,6 +25,7 @@ const pt = {
   grupos: {
     precisa: 'Precisa de você',
     trabalhando: 'Trabalhando',
+    parou: 'Parou com erro',
     disponiveis: 'Disponíveis',
     entregues: 'Entregues',
     sem_entrega: 'Saíram sem entregar',
@@ -120,6 +121,7 @@ const en: Textos = {
   grupos: {
     precisa: 'Needs you',
     trabalhando: 'Working',
+    parou: 'Stopped with an error',
     disponiveis: 'Available',
     entregues: 'Delivered',
     sem_entrega: 'Left without delivering',

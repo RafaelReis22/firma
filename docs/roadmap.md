@@ -12,17 +12,12 @@ Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista,
 
 **Conferir com o Claude Code de verdade:**
 
-- Negar um pedido e aprovar outro no terminal, e ver a mão baixar (CA-US04-3). Hoje só a negação foi vista, numa leitura gravada.
-- Sessão local do aplicativo do computador e do editor.
+- Aprovar um pedido e ver a mão baixar (CA-US04-3). A negação já foi vista num Mac: a mão subiu 0,3 s depois do pedido e baixou em 0,4 s.
+- Sessão aberta por dentro do aplicativo do computador e do editor. O Claude Code que vem no aplicativo (2.1.355), ligado do mesmo jeito, já foi testado num Mac: a mão subiu 0,4 s depois do pedido e baixou na negação.
 - Dez agentes ao mesmo tempo (CA-US01-6) e 20 agentes a 45 quadros por segundo (CA-US02-8).
 - Sessão nova aparecer em até 1 s (CA-US01-1): num Mac levou 1,5 s.
 - Que o `.env` de um repositório não é lido por uma tarefa (CA-US05-6).
 - VoiceOver, Safari e Firefox.
-
-**Acertar no código:**
-
-- Agente com erro aparece em "Travado" no quadro e em "Trabalhando" na lista (CA-US12-1).
-- O número de "trabalhando" no topo não conta quem espera a equipe; a lista conta. Falta escolher uma regra só.
 
 ## v1.1: enxergar a nuvem
 

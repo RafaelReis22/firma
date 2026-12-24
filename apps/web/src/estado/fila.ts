@@ -14,10 +14,10 @@ export function proximoDaFila(fila: Agente[], selecionadoId: string | null): Age
   return fila[(onde + 1) % fila.length] ?? null;
 }
 
-const ONDE_RESPONDER = { pt: 'Responda no terminal.', en: 'Answer in the terminal.' };
+const ONDE_RESPONDER = { pt: 'Responda no Claude Code.', en: 'Answer in Claude Code.' };
 
 /** A frase do contrato, mais onde responder quando ela ainda não diz. */
 export function pedidoPorExtenso(a: Agente, idioma: Idioma): string {
   const texto = frase(a, idioma);
-  return a.estado === 'aguardando' && !texto.includes('terminal') ? `${texto}. ${ONDE_RESPONDER[idioma]}` : `${texto}.`;
+  return a.estado === 'aguardando' && !texto.includes('Claude Code') ? `${texto}. ${ONDE_RESPONDER[idioma]}` : `${texto}.`;
 }

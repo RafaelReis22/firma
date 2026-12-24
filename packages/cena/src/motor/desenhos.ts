@@ -1,4 +1,4 @@
-import { APARENCIA, SELO_DAILY, TEXTO_DA_DAILY, TEXTO_DA_SITUACAO, TEXTO_DO_RESULTADO, TIPOS_DE_ENCONTRO, daily, duracao, frase, nomeDe } from '@firma/contrato';
+import { APARENCIA, SELO_DAILY, TEXTO_DA_DAILY, TEXTO_DA_SITUACAO, TEXTO_DO_RESULTADO, TIPOS_DE_ENCONTRO, daily, duracao, frase, grupoDe, nomeDe } from '@firma/contrato';
 import type { Agente, Encontro, EstadoEscritorio, Idioma } from '@firma/contrato';
 import * as THREE from 'three';
 
@@ -102,7 +102,7 @@ export function tarefas(g: G, estado: EstadoEscritorio, idioma: Idioma): void {
     });
   });
 }
-const trabalha = (a: Agente) => APARENCIA[a.estado].luz === 'acesa';
+const trabalha = (a: Agente) => grupoDe(a) === 'trabalhando';
 /** Em desenvolvimento agora: quem trabalha e no quê. */
 export function agoraMesmo(g: G, agentes: Agente[], idioma: Idioma, e: Estilo): void {
   const W = g.canvas.width, H = g.canvas.height, k = caneta(g, e.tinta, 5, 29), l = agentes.filter(trabalha), pt = idioma === 'pt';
