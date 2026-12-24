@@ -21,7 +21,7 @@ Duas regras guiam o resto: **parecer real** e **nunca mentir sobre o estado**. N
 
 **Faz:** mostra todas as sessões abertas no computador, sem instalar nada no Claude Code; uma sala por departamento, sala do chefe e sala de reunião; estado na luz, no corpo e nas telas; cartão de ponto; lista em texto equivalente; aviso "precisa de você"; quadros com conteúdo verdadeiro; daily montada do histórico; campo "Abrir…"; Central, que mostra o mesmo em holograma; tarefa somente leitura, com resposta na tela e botão de parar; demo em português e inglês, com versão para celular.
 
-**Não faz ainda:** agentes da nuvem, aprovar pela tela, gravar o que aconteceu, uso do plano (v1.1); reunião em que agentes conversam, voz, replay, telão, primeira pessoa, pausar (v1.2).
+**Não faz ainda:** aprovar pela tela, gravar o que aconteceu, uso do plano (v1.1); reunião em que agentes conversam, voz, replay, telão, primeira pessoa, pausar (v1.2).
 
 ### Quais agentes aparecem
 
@@ -30,9 +30,9 @@ Duas regras guiam o resto: **parecer real** e **nunca mentir sobre o estado**. N
 | Terminal | Sim [T] | Deixa registro e transcrição em `~/.claude` |
 | `claude -p` | Sim [T] | Idem, mas o registro não diz a situação |
 | Aplicativo no computador, sessão local, e editor | Sim, com o programa do aplicativo [T]; aberta por dentro dele, falta ver | Usam [a mesma configuração](https://code.claude.com/docs/en/desktop) do terminal [F]. Na 2.1.355 o registro diz a situação; na 2.1.222 ainda não dizia |
-| **Aplicativo do Claude, sessão na nuvem** | **Não** | Roda numa máquina da Anthropic, que [não lê o `~/.claude` do seu computador](https://code.claude.com/docs/en/cloud-environments) [F] |
+| **Aplicativo do Claude, sessão na nuvem** | **Só com `npm run nuvem`** | Roda numa máquina da Anthropic, que [não lê o `~/.claude` do seu computador](https://code.claude.com/docs/en/cloud-environments) [F] |
 
-O README e a tela vazia dizem isso com estas palavras: "Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui."
+A tela vazia diz como ligar: "Para ver também os agentes que trabalham na nuvem, rode "npm run nuvem" na pasta da Firma."
 
 ## 4. Glossário
 
@@ -79,7 +79,7 @@ O registro traz `status` (`busy`, `idle`, `waiting`, `shell`) e `waitingFor`. Na
 | D-06 | Ao conectar, vai o instantâneo inteiro | Dispensa recuperar eventos |
 | D-07 | Estado só em memória, nada gravado | Gravar seria risco sem uso na v1 |
 | D-08 | A fonte é o que o Claude Code já grava, só para leitura | §5 |
-| D-09 | Nada é instalado nem configurado no Claude Code | O usuário não perde nada ao parar de usar |
+| D-09 | Nada é instalado nem configurado no Claude Code deste computador. O plugin da nuvem é opcional, e aqui ele não faz nada | O usuário não perde nada ao parar de usar |
 | D-10 | Tarefa com o `claude` já instalado (`claude -p`), com as travas da §10 | Sem dependência nova |
 | D-11 | Aprovar pela tela só na v1.1, com o Agent SDK | [Ele espera a resposta do usuário](https://code.claude.com/docs/en/agent-sdk/user-input) [F] |
 | D-12 | Sessão observada nunca é aprovada nem parada pela tela | Não foi a Firma que abriu |
@@ -101,7 +101,8 @@ packages/contrato/fitas/ leituras-reais.jsonl e fita-exemplo.jsonl
 packages/cena/src/       Cena.tsx, motor/ (andar, gente, vida, câmera, quadros, carga) e central/ (o holograma)
 packages/cena/assets/    modelos, luz, texturas, fonte e CREDITOS.md
 packages/cena/modelos/   scripts que geram os modelos (ver LEIAME.md)
-apps/servidor/src/       leitor/ normalizador/ escritorio/ comandos/ http/
+apps/servidor/src/       leitor/ normalizador/ escritorio/ comandos/ http/ nuvem/
+apps/nuvem/              src/ (gancho, mensageiro, montagem), plugin/ e ponto/ (o serviço na Vercel)
 apps/web/src/            fontes/ estado/ paineis/ comandos/ idiomas/ estilos/
 apps/web/fitas/          demo.pt.jsonl e demo.en.jsonl
 scripts/                 dev.mjs e conferir-demo.mjs
@@ -230,7 +231,7 @@ Servidor **4760**, web **4761**, prévia do demo **4762**, cena isolada **4763**
 
 | Risco | Plano |
 |---|---|
-| Abrir e não ver nada, porque o agente está na nuvem | Aviso na tela vazia e nuvem como primeiro item da v1.1 |
+| Abrir e não ver nada, porque o agente está na nuvem | Aviso na tela vazia, que diz como ligar a nuvem |
 | O Claude Code muda o formato do disco | Leitor tolerante, leitura guardada por versão, `claude agents --json`, `diagnostico` |
 | 3D pesado | Qualidade baixa; a lista sempre funciona |
 | Gasto inesperado | Teto por tarefa, limite de 2, modelo barato |

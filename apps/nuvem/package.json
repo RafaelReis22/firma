@@ -1,0 +1,14 @@
+{
+  "name": "@firma/nuvem",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "tipos": "tsc -p ."
+  },
+  "dependencies": {
+    "@firma/contrato": "*",
+    "@firma/servidor": "*",
+    "rolldown": "1.5.1"
+  }
+}

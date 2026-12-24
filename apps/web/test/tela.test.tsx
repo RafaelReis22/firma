@@ -39,8 +39,8 @@ async function abrir(idioma: 'pt' | 'en' = 'pt', modo: 'ao_vivo' | 'demo' = 'ao_
 }
 
 test.each([
-  ['pt', 'Ninguém na firma.', 'Abra o Claude Code neste Mac e ele aparece aqui.', 'Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui.'],
-  ['en', 'Nobody is in.', 'Open Claude Code on this Mac and it shows up here.', 'Agents you start from the Claude app, in the cloud, do not show up here yet.'],
+  ['pt', 'Ninguém na firma.', 'Abra o Claude Code neste Mac e ele aparece aqui.', 'Para ver também os agentes que trabalham na nuvem, rode "npm run nuvem" na pasta da Firma.'],
+  ['en', 'Nobody is in.', 'Open Claude Code on this Mac and it shows up here.', 'To also see agents working in the cloud, run "npm run nuvem" in the Firma folder.'],
 ] satisfies ['pt' | 'en', ...string[]][])('tela vazia em %s avisa da nuvem', async (idioma, ...frases) => {
   const { mudar, entrou } = await abrir(idioma);
   for (const f of frases) expect(screen.getByText(f)).toBeTruthy();

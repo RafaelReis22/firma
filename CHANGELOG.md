@@ -6,11 +6,12 @@ Versão mais nova no topo. As regras de versão estão em [docs/processo.md](doc
 
 Primeira versão pública: um escritório em 3D para ver os agentes do Claude Code trabalhando no seu computador.
 
-**Limite:** os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui.
+**Limite:** para ver os agentes da nuvem é preciso ligar, com `npm run nuvem`.
 
 ### Adicionado
 
 - Sessões abertas no terminal e no aplicativo do computador aparecem sem instalar nem configurar nada no Claude Code.
+- Agentes da nuvem, opcional: um plugin na sua conta do Claude avisa cada passo, cifrado, e só o seu computador abre.
 - Topo, lista, quadro, placas e Central contam quem trabalha pela mesma regra. Tarefa que falhou de vez fica em "Parou com erro".
 - Prédio com salas por departamento, sala do chefe, reunião, recepção, oficina, convivência e academia, de dia e de noite.
 - Salas de equipe com mesas frente a frente em três arranjos, e um canto próprio para cada time.

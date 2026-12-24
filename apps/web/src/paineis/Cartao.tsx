@@ -1,4 +1,4 @@
-import { CARGOS, DEPARTAMENTOS, TEXTO_DA_SAIDA, nomeDe, podeParar } from '@firma/contrato';
+import { CARGOS, DEPARTAMENTOS, TEXTO_DA_SAIDA, daNuvem, nomeDe, podeParar } from '@firma/contrato';
 import type { EstadoEscritorio } from '@firma/contrato';
 import { Suspense, useEffect, useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -38,6 +38,7 @@ function Cabecalho({ ficha, chefe }: { ficha: Ficha; chefe: Ficha | null }) {
         {chefe && <Campo nome={t.chamadoPor}><button type="button" className="elo" onClick={() => selecionar(chefe.id)}>{nomeDe(chefe, idioma)}</button></Campo>}
         {deQuemE !== ficha.departamento && <Campo nome={t.sala}>{irParaSala(nomeDaSala)}</Campo>}
         <Campo nome={t.projetoDoAgente}>{ficha.projeto}</Campo>
+        {daNuvem(ficha.id) && <Campo nome={t.onde}>{t.ondeNuvem}</Campo>}
         {ficha.modelo !== null && <Campo nome={t.modelo}>{ficha.modelo}</Campo>}
         <Campo nome={t.entrou}><time className="carimbo" dateTime={ficha.entrouEm}>{hora(ficha.entrouEm, idioma)}</time></Campo>
         {ficha.presente && ficha.presente.custoUsd !== null && <Campo nome={t.gasto}>{dolares(ficha.presente.custoUsd, idioma)}</Campo>}

@@ -3,6 +3,11 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "exports": {
+    "./cofre": "./src/nuvem/cofre.ts",
+    "./nuvem": "./src/nuvem/nuvem.ts",
+    "./normalizador": "./src/normalizador/normalizador.ts"
+  },
   "scripts": {
     "dev": "node --watch src/index.ts",
     "tipos": "tsc -p ."

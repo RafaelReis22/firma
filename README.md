@@ -76,17 +76,27 @@ A tarefa roda com o seu próprio `claude`, então **gasta do seu uso**. Ela só 
 |---|---|
 | Claude Code no terminal | Sim |
 | Claude Code no aplicativo do computador, sessão local | Sim. Testado com o Claude Code 2.1.355, o que vem no aplicativo. Numa versão antiga, como a 2.1.222, o agente aparece mas não levanta a mão |
-| Agentes na nuvem | Não |
+| Agentes na nuvem | Sim, se você ligar. Veja abaixo |
 
-Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui. É o próximo item do [roadmap](docs/roadmap.md).
+### Ver os agentes da nuvem
+
+Eles rodam longe do seu computador, então precisam avisar. É opcional e usa um serviço seu, no plano grátis da [Vercel](https://vercel.com):
+
+1. `npm run nuvem` cria as chaves e diz como publicar o ponto de encontro.
+2. `npm run nuvem -- https://seu-endereco.vercel.app` confere o serviço e monta o plugin em `~/.firma/firma-nuvem.zip`.
+3. Em claude.ai, libere esse endereço nos domínios permitidos da nuvem e envie o plugin em [Customize > Plugins](https://claude.ai/customize/plugins).
+4. Abra a Firma de novo e comece uma conversa nova. Se ninguém aparecer, peça nela `/firma-nuvem:testar`.
+
+O agente leva de 1 a 4 segundos para aparecer. Se você negar um pedido na nuvem, a mão só baixa no próximo passo dele, porque o Claude Code não avisa a negação.
 
 A Firma foi feita para o macOS. No Linux os testes passam, mas ela não foi usada no dia a dia. No Windows não funciona.
 
 ## Privacidade
 
 - **Lê `~/.claude` só para leitura.** Nenhum arquivo de lá é alterado, e nada é instalado no Claude Code.
-- **Nada sai do computador.** O servidor só atende em `127.0.0.1`, e a página não busca nada de fora. A exceção é a tarefa que você der: ela roda no Claude Code e fala com a Anthropic, como qualquer sessão sua.
+- **Nada sai do computador.** O servidor só atende em `127.0.0.1`, e a página não busca nada de fora. Com a nuvem ligada, ele também busca avisos no seu ponto de encontro, e não manda nada para lá. A exceção é a tarefa que você der: ela roda no Claude Code e fala com a Anthropic, como qualquer sessão sua.
 - **A conversa não vai para a tela.** Aparecem o título da tarefa, a ferramenta e o caminho do arquivo dentro do projeto. Arquivo sensível vira "um arquivo protegido".
+- **O aviso da nuvem sai limpo e cifrado.** Leva o mesmo que a tela mostra, e só o seu computador tem a chave que abre. A Vercel vê quantidade, hora e tamanho, e guarda só o último aviso de cada sessão, por até 2 horas.
 - **Nada é gravado.** Fechou a Firma, o histórico some.
 
 Como isso é garantido está em [docs/BASE.md](docs/BASE.md), seções 10 e 11. Achou uma falha? Veja [como relatar](.github/SECURITY.md).
@@ -105,6 +115,7 @@ npm run test:e2e     # demo no navegador
 | `packages/contrato` | tipos, regras e textos que todos usam |
 | `packages/cena` | o escritório em 3D, com React Three Fiber |
 | `apps/servidor` | lê o disco, limpa os dados e atende a tela, com Fastify |
+| `apps/nuvem` | plugin e ponto de encontro dos agentes da nuvem |
 | `apps/web` | a tela, em React |
 
 Documentos: [base e decisões](docs/BASE.md), [arquitetura](docs/arquitetura.md), [tech spec](docs/tech-spec.md), [direção visual](docs/DIRECAO-VISUAL.md), [requisitos e critérios](docs/criterios-de-aceite.md), [testes e CI](docs/testes-e-ci.md), [processo](docs/processo.md), [roadmap](docs/roadmap.md) e [changelog](CHANGELOG.md).

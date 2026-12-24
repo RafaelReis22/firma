@@ -139,7 +139,7 @@ Lente de 26°. Três vistas: `andar` (o prédio todo), `sala` e `mesa`. Arrastar
 
 | Situação | Mostra |
 |---|---|
-| Ninguém | "Ninguém na firma. Abra o Claude Code neste Mac e ele aparece aqui. Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui." |
+| Ninguém | "Ninguém na firma. Abra o Claude Code neste Mac e ele aparece aqui. Para ver também os agentes que trabalham na nuvem, rode "npm run nuvem" na pasta da Firma." |
 | Sem conexão | cena apagada e "Sem conexão há 12 s. Isto é o último estado recebido." |
 | Sem 3D | a lista ocupa a tela |
 

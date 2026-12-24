@@ -1,4 +1,4 @@
-import { APARENCIA, DEPARTAMENTOS, TEXTO_DA_SAIDA, duracao, frase, nomeDe } from '@firma/contrato';
+import { APARENCIA, DEPARTAMENTOS, TEXTO_DA_SAIDA, daNuvem, duracao, frase, nomeDe } from '@firma/contrato';
 import type { Agente, EstadoEscritorio, Saida } from '@firma/contrato';
 import type { ReactNode } from 'react';
 import { useLoja, useTextos } from '../estado/contexto.ts';
@@ -10,13 +10,14 @@ import { Frase } from './Frase.tsx';
 import { Luz } from './Luz.tsx';
 
 function LinhaDeAgente({ agente }: { agente: Agente }) {
+  const t = useTextos();
   const { idioma, agora, selecionadoId, selecionar } = useLoja((s) => s);
   const { luz } = APARENCIA[agente.estado];
   const chamando = luz === 'chamando';
   const nome = nomeDe(agente, idioma);
   const texto = chamando ? pedidoPorExtenso(agente, idioma) : frase(agente, idioma);
   const tempo = duracao(desdeQuando(agente), agora);
-  const sala = DEPARTAMENTOS[agente.departamento].nome[idioma];
+  const sala = `${DEPARTAMENTOS[agente.departamento].nome[idioma]}${daNuvem(agente.id) ? `, ${t.naNuvem}` : ''}`;
   return (
     <button type="button" data-id={agente.id} className={`linha${chamando ? ' linha--chamando' : ''}`} aria-label={`${nome}: ${texto}, ${tempo}, ${sala}`} aria-current={agente.id === selecionadoId || undefined} onClick={() => selecionar(agente.id)}>
       <Luz luz={luz} />

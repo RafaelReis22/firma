@@ -38,6 +38,9 @@ const pt = {
   chamadoPor: 'Chamado por',
   sala: 'Sala',
   projetoDoAgente: 'Projeto',
+  naNuvem: 'na nuvem',
+  onde: 'Onde',
+  ondeNuvem: 'Na nuvem. Se você negar um pedido lá, a mão só baixa no próximo passo.',
   modelo: 'Modelo',
   gasto: 'Gasto',
   entrou: 'Entrou',
@@ -86,7 +89,8 @@ const pt = {
 
   vazioTitulo: 'Ninguém na firma.',
   vazioComo: 'Abra o Claude Code neste Mac e ele aparece aqui.',
-  vazioNuvem: 'Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui.',
+  vazioNuvem: 'Para ver também os agentes que trabalham na nuvem, rode "npm run nuvem" na pasta da Firma.',
+  vazioComNuvem: 'Os agentes da nuvem também aparecem, alguns segundos depois de começar.',
 
   capaTitulo: 'Veja seus agentes de código trabalhando',
   dadosFicticios: 'dados fictícios',
@@ -134,6 +138,9 @@ const en: Textos = {
   chamadoPor: 'Called by',
   sala: 'Room',
   projetoDoAgente: 'Project',
+  naNuvem: 'in the cloud',
+  onde: 'Where',
+  ondeNuvem: 'In the cloud. If you deny a request there, the hand only goes down on the next step.',
   modelo: 'Model',
   gasto: 'Cost',
   entrou: 'Clocked in',
@@ -181,7 +188,8 @@ const en: Textos = {
 
   vazioTitulo: 'Nobody is in.',
   vazioComo: 'Open Claude Code on this Mac and it shows up here.',
-  vazioNuvem: 'Agents you start from the Claude app, in the cloud, do not show up here yet.',
+  vazioNuvem: 'To also see agents working in the cloud, run "npm run nuvem" in the Firma folder.',
+  vazioComNuvem: 'Cloud agents show up too, a few seconds after they start.',
 
   capaTitulo: 'Watch your coding agents at work',
   dadosFicticios: 'made-up data',

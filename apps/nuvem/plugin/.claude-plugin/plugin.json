@@ -1,0 +1,8 @@
+{
+  "name": "firma-nuvem",
+  "version": "1.0.0",
+  "description": "Mostra na sua Firma os agentes que trabalham na nuvem. Os avisos saem cifrados e nunca levam a conversa.",
+  "author": { "name": "Rafael dos Reis" },
+  "homepage": "https://github.com/RafaelReis22/firma",
+  "license": "MIT"
+}

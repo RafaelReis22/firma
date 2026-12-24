@@ -203,7 +203,7 @@ function avaliar(palavras: string[], nivel: number): { alvo: string; teste: bool
 export type Sinal =
   | { s: 'pedido' }
   | { s: 'titulo'; titulo: string }
-  | { s: 'ferramenta'; id: string; nome: string; caminho: string | null; comando: string | null; descricao: string | null; fundo: boolean }
+  | { s: 'ferramenta'; id: string; nome: string; caminho: string | null; comando: string | null; descricao: string | null; tipo: string; fundo: boolean }
   | { s: 'resultado'; id: string; erro: boolean; recusado: boolean; agente: string | null; assincrono: boolean; fundo: string | null }
   | { s: 'texto_final' }
   | { s: 'modelo'; modelo: string }
@@ -211,7 +211,7 @@ export type Sinal =
   | { s: 'fim_do_turno'; detalhe: Detalhe }
   | { s: 'terminou'; tarefa: string; falhou: boolean };
 
-const ID = /^[\w-]{1,64}$/;
+const ID = /^[\w-]{1,64}$/, ID_DE_FORA = /^[\w-]{1,80}$/;
 const AVISO = '<task-notification>';
 const lerAviso = (t: string): Sinal[] => {
   const tarefa = /<task-id>([\w-]{1,64})<\/task-id>/.exec(t)?.[1], situacao = /<status>(\w+)<\/status>/.exec(t)?.[1];
@@ -219,7 +219,7 @@ const lerAviso = (t: string): Sinal[] => {
 };
 const chamada = (id: unknown, nome: unknown, entrada: unknown): Sinal => {
   const e = obj(entrada);
-  return { s: 'ferramenta', id: String(id).slice(0, 80), nome: String(nome).slice(0, 120), caminho: str(e.file_path) ?? str(e.notebook_path), comando: str(e.command, 8000), descricao: str(e.description, 600), fundo: e.run_in_background === true };
+  return { s: 'ferramenta', id: String(id).slice(0, 80), nome: String(nome).slice(0, 120), caminho: str(e.file_path) ?? str(e.notebook_path), comando: str(e.command, 8000), descricao: str(e.description, 600), tipo: str(e.subagent_type, 80) ?? 'general-purpose', fundo: e.run_in_background === true };
 };
 const retorno = (id: unknown, erro: boolean, recusado: boolean, r: Objeto): Sinal => ({
   s: 'resultado', id: String(id).slice(0, 80), erro, recusado, agente: str(r.agentId, 64), assincrono: r.isAsync === true || r.status === 'async_launched', fundo: str(r.backgroundTaskId, 64),
@@ -257,9 +257,22 @@ export function sinaisDaLinha(d: Objeto): Sinal[] {
   }
 }
 
+/** Barreira 1 da nuvem: o que um gancho conta -> os mesmos sinais. */
+export function sinaisDoGancho(p: Objeto): Sinal[] {
+  switch (p.hook_event_name) {
+    case 'UserPromptSubmit': return [...(typeof p.prompt === 'string' && p.prompt.startsWith(AVISO) ? lerAviso(p.prompt) : []), { s: 'pedido' }];
+    case 'PreToolUse': return typeof p.tool_name === 'string' ? [chamada(p.tool_use_id, p.tool_name, p.tool_input)] : [];
+    case 'PostToolUse': case 'PostToolUseFailure': return [retorno(p.tool_use_id, p.hook_event_name === 'PostToolUseFailure', p.is_interrupt === true, obj(p.tool_response))];
+    case 'SubagentStop': return typeof p.agent_id === 'string' ? [{ s: 'terminou', tarefa: p.agent_id, falhou: false }] : [];
+    case 'Stop': return [{ s: 'fim_do_turno', detalhe: 'terminou' }];
+    case 'StopFailure': return [{ s: 'fim_do_turno', detalhe: bloqueio(p.error) }];
+    default: return [];
+  }
+}
+
 // ---------------------------------------------------------------- sessão -> eventos
 
-interface Aberta { nome: string; descricao: string | null; dados: DadosEstado; desde: number; longa: boolean }
+interface Aberta { nome: string; descricao: string | null; /** Só de chamada de equipe. */ tipo: string; dados: DadosEstado; desde: number; longa: boolean }
 interface Vivo {
   agentId: string | null; presente: boolean; saiuEm: number; titulo: string | null; tipo: string; toolUseId: string | null; paiId: string | null;
   turno: boolean; plano: boolean; abertas: Map<string, Aberta>; fundo: Map<string, string | null>; erro: string | null; detalhe: Detalhe; modelo: string | null;
@@ -371,6 +384,15 @@ export function criarNormalizador(opcoes: { origemDaSessao?: (sessaoId: string) 
     return perto ? { a: perto.a, id: perto.id, certo: false } : { a: s.principal, id: '', certo: false };
   };
 
+  /** O gancho não diz de qual chamada o subagente nasceu. Só há nome certo se uma única chamada do tipo dele ainda espera dono. */
+  const batizar = (s: Sessao, a: Vivo, em: number) => {
+    const comDono = new Set([...s.subs.values()].map((x) => x.toolUseId));
+    const livres = todos(s).flatMap((x) => [...x.abertas]).filter(([id, f]) => DE_EQUIPE.has(f.nome) && !comDono.has(id) && f.tipo === a.tipo);
+    const semDono = [...s.subs.values()].filter((x) => x !== a && x.toolUseId === null && x.saiuEm === 0 && x.tipo === a.tipo);
+    if (livres.length !== 1 || semDono.length > 0) return;
+    a.toolUseId = livres[0]![0]; nomear(s, a, livres[0]![1].descricao, em);
+  };
+
   /** null = não mudou nada que valha contar. */
   const derivar = (s: Sessao, a: Vivo, em: number): { dados: DadosEstado; desde: number } | null => {
     const d = (estado: DadosEstado['estado'], ferramenta: string | null = null, alvo: string | null = null, detalhe: Detalhe | null = null) => ({ dados: { estado, ferramenta, alvo, detalhe }, desde: Math.min(em, Math.max(a.ultimaMs, a.agentId === null && s.situacao !== null ? s.desde : 0)) });
@@ -435,7 +457,7 @@ export function criarNormalizador(opcoes: { origemDaSessao?: (sessaoId: string) 
       case 'ferramenta': {
         a.turno = true; a.erro = null; a.detalhe = 'terminou';
         const dados = daFerramenta(sinal.nome, sinal.caminho, sinal.comando, s.raiz);
-        a.abertas.set(sinal.id, { nome: sinal.nome, descricao: sinal.descricao, dados, desde: em, longa: dados.ferramenta === 'Bash' && !sinal.fundo });
+        a.abertas.set(sinal.id, { nome: sinal.nome, descricao: sinal.descricao, tipo: sinal.tipo, dados, desde: em, longa: dados.ferramenta === 'Bash' && !sinal.fundo });
         return;
       }
       case 'resultado': {
@@ -528,6 +550,33 @@ export function criarNormalizador(opcoes: { origemDaSessao?: (sessaoId: string) 
       for (const a of todos(s).reverse()) sair(s, a, motivo, em);
       sessoes.delete(sessaoId);
       return colher();
+    },
+    /**
+     * Na nuvem não há disco para ler: quem conta é o gancho do plugin, um aviso por passo.
+     * Limite conhecido: negar um pedido ou apertar Esc não gera aviso. A mão só baixa no próximo passo.
+     */
+    gancho(p: Objeto, em: number): EventoEscritorio[] {
+      const id = str(p.session_id, 80), cwd = str(p.cwd, 1000), agentId = str(p.agent_id, 64), nome = p.hook_event_name;
+      if (!id || !ID_DE_FORA.test(id) || (agentId !== null && !ID.test(agentId))) return [];
+      let s = sessoes.get(id);
+      const abre = nome === 'SessionStart' || nome === 'UserPromptSubmit';
+      if (s && s.fechadaEm > 0 && !(abre && em > s.fechadaEm)) return [];
+      if (nome === 'SessionEnd') { if (!s) return []; for (const a of todos(s).reverse()) sair(s, a, 'fechou', em); s.fechadaEm = em; return colher(); }
+      if (!s || s.fechadaEm > 0) { if (!cwd) return []; s = abrir(id, cwd, em); }
+      entrar(s, s.principal, em);
+      const a = agentId === null ? s.principal : sub(s, agentId, em);
+      if (agentId !== null && a.tipo === 'subagente') a.tipo = str(p.agent_type, 80) ?? a.tipo;
+      if (nome === 'SubagentStart') { a.turno = true; batizar(s, a, em); entrar(s, a, em); }
+      if (nome === 'PermissionRequest') { s.situacao = 'waiting'; s.motivo = 'permissao'; s.desde = em; s.quemPediu = { a, id: [...a.abertas.keys()].at(-1) ?? '', certo: true }; }
+      else if (s.quemPediu?.a === a) { s.situacao = null; s.quemPediu = null; }
+      if (Array.isArray(p.background_tasks)) for (const t of p.background_tasks.map(obj)) { const x = s.subs.get(String(t.id)); if (x) nomear(s, x, str(t.description, 600), em); }
+      for (const sinal of sinaisDoGancho(p)) aplicar(s, sinal.s === 'terminou' ? s.principal : a, sinal, em);
+      avaliarSessao(s, em);
+      return colher();
+    },
+    /** Eventos que já vieram prontos da nuvem. Passam por aqui porque o seq tem um dono só. */
+    repassar(eventos: EventoEscritorio[]): EventoEscritorio[] {
+      return eventos.map((ev) => ({ ...ev, seq: ++seq }));
     },
     /** A fonte da situação mudou. Passa por aqui porque o seq tem um dono só. */
     leitura(leitura: Leitura, em: number): EventoEscritorio[] {

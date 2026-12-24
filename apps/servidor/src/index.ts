@@ -11,18 +11,21 @@ import { criarLeitor } from './leitor/leitor.ts';
 import { processoVivo } from './leitor/processo.ts';
 import { criarRegistros, criarReserva } from './leitor/registros.ts';
 import { criarNormalizador } from './normalizador/normalizador.ts';
+import { criarNuvem, lerConfigDaNuvem } from './nuvem/nuvem.ts';
 
 const CICLO_MS = 300;
 /** Ligado por scripts/dev.mjs: a página vem do Vite, na porta da web. */
 const dev = process.env.FIRMA_DEV === '1';
 const web = fileURLToPath(new URL('../../web/dist', import.meta.url));
 
+const configDaNuvem = lerConfigDaNuvem();
 const pasta = pastaDoClaude(), { projetos, recusados } = lerProjetos(ARQUIVO_DE_PROJETOS);
-const escritorio = criarEscritorio({ capacidades: projetos.length > 0 ? ['tarefa.criar', 'agente.parar'] : [], projetos });
+const escritorio = criarEscritorio({ capacidades: projetos.length > 0 ? ['tarefa.criar', 'agente.parar'] : [], projetos, nuvem: configDaNuvem !== null });
 const normalizador = criarNormalizador({ origemDaSessao: (id) => (tarefas.lancada(id) ? 'lancado' : 'observado') });
 const tarefas = criarTarefas({ projetos, normalizador, publicar: escritorio.aplicar, agora: Date.now });
 const registros = criarRegistros({ pasta, vivo: processoVivo, agora: Date.now, reserva: criarReserva(Date.now) });
 const leitor = criarLeitor({ pasta, normalizador, agora: Date.now, registros, lancada: tarefas.lancada });
+const nuvem = configDaNuvem && criarNuvem({ config: configDaNuvem, estado: escritorio.estado, aplicar: (eventos) => escritorio.aplicar(normalizador.repassar(eventos)), agora: Date.now });
 
 let ultimaFalha = '';
 function ciclo(): void {
@@ -55,10 +58,11 @@ try {
   process.exit(1);
 }
 setInterval(ciclo, CICLO_MS);
+nuvem?.ligar();
 noAr = true;
 console.log('Firma no ar. Ctrl+C encerra.');
 anunciar();
-console.log('Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui.');
+console.log(nuvem ? 'Os agentes da nuvem também aparecem aqui.' : 'Para ver também os agentes da nuvem, rode "npm run nuvem".');
 if (projetos.length === 0) console.log('Para dar tarefas pela tela, liste seus projetos em ~/.firma/projetos.json.');
 if (recusados > 0) console.log(`Em ~/.firma/projetos.json, ${recusados === 1 ? '1 item ficou' : `${recusados} itens ficaram`} de fora: cada um precisa de id, nome e o caminho de uma pasta que existe.`);
 
@@ -71,6 +75,7 @@ async function sair(): Promise<void> {
     return;
   }
   saindoDesde = Date.now();
+  nuvem?.desligar();
   const { paradas, teimosas } = await tarefas.encerrar();
   console.log(`Firma encerrada. ${paradas === 0 ? 'Nenhuma tarefa estava rodando.' : paradas === 1 ? 'Parei 1 tarefa que estava rodando.' : `Parei ${paradas} tarefas que estavam rodando.`}`);
   if (teimosas > 0) console.log(`${teimosas === 1 ? '1 tarefa não obedeceu' : `${teimosas} tarefas não obedeceram`} e continua no computador: procure por "claude -p" no Monitor de Atividade.`);
