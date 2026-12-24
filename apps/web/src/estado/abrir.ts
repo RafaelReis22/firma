@@ -9,22 +9,27 @@ export type Achado =
   | { tipo: 'sala'; sala: number }
   | { tipo: 'projeto'; projeto: string }
   | { tipo: 'arquivo'; caminho: string; ids: string[] }
+  | { tipo: 'malote'; montado?: boolean }
   | { tipo: PedidoFixo };
 
-type PedidoFixo = 'precisa' | 'falta' | 'tarefas' | 'daily' | 'passagens' | 'entregas';
+type PedidoFixo = 'precisa' | 'rodando' | 'falta' | 'tarefas' | 'daily' | 'passagens' | 'entregas' | 'predio' | 'arquitetura';
 
 export type Leitura = { tipo: 'achou'; achado: Achado } | { tipo: 'opcoes'; opcoes: Achado[] } | { tipo: 'nada' };
 
 const limpar = (t: string) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
 /** Pedidos fixos, nos dois idiomas ao mesmo tempo. A frase inteira conta como uma palavra só. */
-const PEDIDOS: Record<PedidoFixo, string[]> = {
+const PEDIDOS: Record<PedidoFixo | 'malote', string[]> = {
   precisa: ['quem precisa de mim', 'quem precisa', 'precisa de mim', 'quem me espera', 'who needs me', 'needs me', 'waiting for me'],
+  rodando: ['o que esta rodando', 'quem esta rodando', 'quem esta trabalhando', 'o que estao fazendo', 'rodando', 'trabalhando', 'what is running', 'who is working', 'running', 'working'],
   falta: ['o que falta', 'que falta', 'falta', 'what is left', 'what s left', 'whats left', 'left to do'],
   tarefas: ['tarefas', 'lista de tarefas', 'tasks', 'task list'],
   daily: ['daily', 'daily meeting'],
   passagens: ['sala de reuniao', 'reuniao', 'passagem de trabalho', 'passagem', 'passagens', 'meeting room', 'meeting', 'handoff', 'handoffs'],
   entregas: ['o que foi entregue', 'entrega', 'entregas', 'entregue', 'entregues', 'delivered', 'delivery', 'deliveries'],
+  predio: ['o predio', 'predio', 'o andar', 'andar', 'planta', 'mapa', 'building', 'the floor', 'floor', 'floor plan', 'map'],
+  arquitetura: ['arquitetura da firma', 'arquitetura', 'como a firma funciona', 'como funciona', 'caminho dos dados', 'architecture', 'how firma works', 'how it works', 'data path'],
+  malote: ['malote', 'o robo', 'robo', 'robozinho', 'robot', 'the robot'],
 };
 
 /** Palavras que dizem o tipo do que se quer: valem como filtro, não como nome. */
@@ -115,9 +120,13 @@ const FRASES = {
     passagens: (n: number) => (n === 0 ? 'Nenhuma passagem de trabalho ainda.' : `${n} ${n === 1 ? 'passagem' : 'passagens'} de trabalho.`),
     arquivo: (quem: string) => `escrito por ${quem}.`,
     saiu: (quando: string) => `saiu às ${quando}.`,
+    rodando: (n: number) => (n === 0 ? 'Ninguém trabalhando agora.' : `${n} trabalhando agora.`),
+    predio: 'O andar inteiro',
+    arquitetura: 'O leitor só lê os arquivos do Claude Code, o servidor local limpa e junta, e a tela mostra ao vivo.',
+    malote: ['O Malote, o robô da Firma, aberto em partes.', 'Malote montado, pronto para rodar.'],
     sala: 'Sala',
     projeto: 'Projeto',
-    fixos: { precisa: 'Quem precisa de mim', falta: 'O que falta', tarefas: 'Tarefas', daily: 'Daily', passagens: 'Passagens de trabalho', entregas: 'Entregas' },
+    fixos: { precisa: 'Quem precisa de mim', rodando: 'O que está rodando', predio: 'O prédio', arquitetura: 'Arquitetura da Firma', malote: 'O robô', falta: 'O que falta', tarefas: 'Tarefas', daily: 'Daily', passagens: 'Passagens de trabalho', entregas: 'Entregas' },
   },
   en: {
     nada: 'Not found. Ask for an agent, a room, a project, a file, "who needs me", "what is left" or "daily".',
@@ -129,9 +138,13 @@ const FRASES = {
     passagens: (n: number) => (n === 0 ? 'No work handoff yet.' : `${n} work ${n === 1 ? 'handoff' : 'handoffs'}.`),
     arquivo: (quem: string) => `written by ${quem}.`,
     saiu: (quando: string) => `left at ${quando}.`,
+    rodando: (n: number) => (n === 0 ? 'Nobody is working right now.' : `${n} working right now.`),
+    predio: 'The whole floor',
+    arquitetura: 'The reader only reads Claude Code files, the local server cleans and merges them, and the screen shows it live.',
+    malote: ['Malote, the Firma robot, taken apart.', 'Malote is back together, ready to roll.'],
     sala: 'Room',
     projeto: 'Project',
-    fixos: { precisa: 'Who needs me', falta: 'What is left', tarefas: 'Tasks', daily: 'Daily', passagens: 'Work handoffs', entregas: 'Deliveries' },
+    fixos: { precisa: 'Who needs me', rodando: 'What is running', predio: 'The building', arquitetura: 'How Firma works', malote: 'The robot', falta: 'What is left', tarefas: 'Tasks', daily: 'Daily', passagens: 'Work handoffs', entregas: 'Deliveries' },
   },
 };
 
@@ -185,6 +198,10 @@ export function responder(achado: Achado, estado: EstadoEscritorio, idioma: Idio
       const [primeiro] = filaDeQuemPrecisa(estado);
       return primeiro ? `${nomeDe(primeiro, idioma)}: ${pedidoPorExtenso(primeiro, idioma)}` : f.ninguemPrecisa;
     }
+    case 'rodando': return f.rodando(contar(estado).trabalhando);
+    case 'predio': return `${f.predio}: ${conta(Object.values(estado.agentes))}`;
+    case 'arquitetura': return f.arquitetura;
+    case 'malote': return f.malote[achado.montado ? 1 : 0]!;
     case 'falta': return f.falta(daily(estado).andando.length, daily(estado).travados.length);
     case 'tarefas': return f.tarefas(daily(estado).andando.length, daily(estado).terminaram.length);
     case 'entregas': return f.entregas(daily(estado).terminaram.length);

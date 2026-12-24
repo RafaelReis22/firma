@@ -33,6 +33,23 @@ test('tecla N percorre a fila, começando por quem espera há mais tempo', () =>
   expect(ordem).toEqual(['b', 'a', 'c', 'b']);
 });
 
+test('Central: ir até alguém ou a uma sala fecha; pedir o robô de novo monta e desmonta', () => {
+  const { loja, entrou } = montar();
+  entrou('a', 'Chefe');
+  const s = () => loja.getState();
+  s().abrirCentral();
+  expect(s().central).toEqual({ tipo: 'repouso' });
+  s().selecionar('a');
+  expect(s()).toMatchObject({ central: null, selecionadoId: 'a' });
+  s().abrirCentral({ tipo: 'malote' }); s().abrirCentral({ tipo: 'malote' });
+  expect(s().central).toEqual({ tipo: 'malote', montado: true });
+  s().abrirCentral({ tipo: 'malote' });
+  expect(s().central).toEqual({ tipo: 'malote', montado: false });
+  expect(s().selecionadoId).toBe('a');
+  s().entrarNaSala(0);
+  expect(s().central).toBeNull();
+});
+
 test('uma sala ocupada: entra nela; duas: mostra o andar; escolha do usuário vence', () => {
   const { loja, entrou, saiu, vista } = montar();
   entrou('a', 'Chefe');

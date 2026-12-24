@@ -6,10 +6,10 @@ Conferido em 23/12/2026. "Do projeto" quer dizer: feito para a Firma, sob a mesm
 
 | Arquivo | Origem | Licença | O que foi feito aqui |
 |---|---|---|---|
-| `equipe`, `direcao`, `reuniao`, `convivencia`, `academia`, `predio`, `anexo`, `terreno` (`.glb`) | Modelados por código no Blender (`modelos/andar.py`) | Do projeto | tudo |
+| `equipe-ilha`, `equipe-bancada`, `equipe-duplas`, `cantos`, `direcao`, `reuniao`, `recepcao`, `oficina`, `convivencia`, `academia`, `predio`, `anexo`, `terreno` (`.glb`) | Modelados por código no Blender (`modelos/andar.py`) | Do projeto | tudo |
 | `caio`, `ana`, `davi`, `lia`, `bruno`, `nina` (`.glb`) | [MakeHuman](http://www.makehumancommunity.org), de Data Collection AB, Joel Palmius, Jonas Hauquier e equipe, no pacote npm `ara3d-data` 1.4.0, de Joshua Olatunde. Esqueleto do [MPFB2](https://github.com/makehumancommunity/mpfb2) | CC0 1.0 | Corpos, roupas e cores montados para a Firma (`modelos/clipes/fazer.py`) |
 
-As pessoas são inventadas.
+As pessoas são inventadas. O Malote, o Gancho e a bicicleta de carga da Oficina são desenhos próprios da Firma.
 
 ## Texturas e luz
 

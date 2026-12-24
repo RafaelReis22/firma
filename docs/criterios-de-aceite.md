@@ -162,6 +162,8 @@ O que a v1 precisa fazer, para quem, e como saber que ficou pronto.
 - **CA-US18-2** [A] (erro) Dado um texto não reconhecido, quando envio, então a tela diz o que dá para pedir, sem palpite nem chamada de rede.
 - **CA-US18-3** [A] (limite) Dados dois resultados empatados, quando envio, então vejo as opções e nada abre sozinho.
 - **CA-US18-4** [A] Dado um arquivo entregue, quando peço para abrir, então vejo caminho e autor, nunca o conteúdo.
+- **CA-US18-5** [A] Dada a Central aberta, quando peço um agente, então vejo a pessoa, o estado e a tarefa dele, e um botão que leva até a mesa.
+- **CA-US18-6** [A] (limite) Dada a Central aberta, quando um agente precisa de mim, então o aviso do topo aparece por cima dela.
 
 ## US-19: Passagem de trabalho e daily
 

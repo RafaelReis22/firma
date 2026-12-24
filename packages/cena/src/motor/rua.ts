@@ -19,7 +19,7 @@ export interface Rua { andar: (dt: number) => void; noite: (n: boolean) => void 
 export function montarRua(cena: THREE.Object3D, pecas: Record<string, [number, number, number, number][]>): Rua {
   const mats = comNevoa(new THREE.MeshLambertMaterial({ vertexColors: true })), o = new THREE.Object3D(), g = new THREE.Group(); cena.add(g); const carros: ((dt: number) => void)[] = [];
   for (const [nome, lista] of Object.entries(pecas)) {
-    const anda: [number, number, number, number, number][] = nome === 'carro' ? [[-30, 13.65, 0, 1, 2.2], [32, 17.35, 180, 2, 1.7]] : [], m = new THREE.InstancedMesh(FORMAS[nome]!(), mats, lista.length + anda.length); m.frustumCulled = false;
+    const anda: [number, number, number, number, number][] = nome === 'carro' ? [[-30, 14.46, 0, 1, 2.2], [32, 16.14, 180, 2, 1.7]] : [], m = new THREE.InstancedMesh(FORMAS[nome]!(), mats, lista.length + anda.length); m.frustumCulled = false;
     const por = (i: number, x: number, z: number, giro: number, k: number) => { o.position.set(x, nome === 'carro' ? -.155 : -.03, z); o.rotation.set(0, giro * Math.PI / 180, 0); o.scale.setScalar(k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); };
     lista.forEach(([x, y, giro, k], i) => { por(i, x, -y, giro, nome === 'carro' ? 1 : k); m.setColorAt(i, new THREE.Color(nome === 'carro' ? CORES_CARRO[k]! : '#fff')); });
     anda.forEach(([x, z, giro, cor, passo], j) => { const i = lista.length + j; por(i, x, z, giro, 1); m.setColorAt(i, new THREE.Color(CORES_CARRO[cor]!)); carros.push((dt) => { x += passo * dt * (giro ? -1 : 1); if (Math.abs(x) > 62) x = -Math.sign(x) * 62; por(i, x, z, giro, 1); m.instanceMatrix.needsUpdate = true; }); });

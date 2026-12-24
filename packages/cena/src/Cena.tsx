@@ -36,7 +36,7 @@ function Motor({ recursos, etiquetas, props, modo }: { recursos: Recursos; etiqu
 
 /** O escritório em 3D. Só recebe PropsCena: não conhece rede nem comandos. */
 export function Cena(props: PropsCena) {
-  const recursos = use(carregar(escuro.matches, Object.values(props.estado.agentes).map(modeloDe)));
+  const recursos = use(carregar(escuro.matches, Object.values(props.estado.agentes).map(modeloDe), Object.values(props.estado.agentes).flatMap((a) => (a.sala === null ? [] : [a.sala]))));
   const etiquetas = useRef<HTMLDivElement>(null);
   const [modo, setModo] = useState<Modo>('mover');
   const pt = props.idioma === 'pt';

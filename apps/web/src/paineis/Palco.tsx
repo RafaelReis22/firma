@@ -1,6 +1,6 @@
-import { Component, Suspense, lazy, memo, useMemo } from 'react';
+import { Component, Suspense, lazy, memo, use, useEffect, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { useLoja } from '../estado/contexto.ts';
+import { ContextoDaLoja, useLoja } from '../estado/contexto.ts';
 import { soDoProjeto } from '../estado/grupos.ts';
 import { vistaDe } from '../estado/vista.ts';
 
@@ -33,9 +33,17 @@ export const Palco = memo(function Palco({ movimentoReduzido, capa }: { moviment
   const selecionar = useLoja((s) => s.selecionar);
   const entrarNaSala = useLoja((s) => s.entrarNaSala);
   const relogio = useLoja((s) => s.relogio);
+  const naCentral = useLoja((s) => s.central !== null);
+  const loja = use(ContextoDaLoja)!;
+  // Clicar no globo ou na mesa da Oficina abre a Central.
+  useEffect(() => {
+    let soltar: (() => void) | null = null, vivo = true;
+    import('@firma/cena').then(({ ouvirMesa }) => { if (vivo) soltar = ouvirMesa(() => loja.getState().abrirCentral()); }, () => {});
+    return () => { vivo = false; soltar?.(); };
+  }, [loja]);
   const estado = useMemo(() => completo && soDoProjeto(completo, projeto), [completo, projeto]);
   return (
-    <div className={`palco${parado ? ' palco--parado' : ''}`}>
+    <div className={`palco${parado ? ' palco--parado' : ''}${naCentral ? ' palco--central' : ''}`}>
       <Suspense fallback={capa}>
         {estado && (
           <Cena

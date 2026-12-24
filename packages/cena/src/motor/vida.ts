@@ -76,6 +76,7 @@ export class Vida {
     else if (l.faz === 'cafe') { const w = pulso(p.desde, 3.6, 0.7); k.curva('head', 10 * w); k.alcancar('r', em(6, 1.08, 2.93, 1.08).add(k.dir(-0.1, 0.03, 0.05)), k.dir(-0.3, -1, 0.6), w, 40); }
     else if (l.faz === 'jogo') { if (p.xicara) k.olhar(TV, 0.6); else this.#jogar(p, k); }
     else if (l.faz === 'xadrez') this.#xadrez(p, k, l.lado ?? 0);
+    else if (l.faz === 'bancada' && l.alvo) this.#bancada(p, k, l.alvo);
     else if (l.roda) this.#conversar(p, k, l.roda, dt);
     else if (l.clipe === 'pebolim') this.#posar(p, this.#dupla() ? 'pebolim' : 'em-pe', 0.4);
     else if (p.clipe === 'halter' && !p.pesos.length) p.pesos = (['l', 'r'] as const).map((s) => { const o = this.#peca('halter', FORMA.halter); o.position.set(0, 0.082, -0.03); k.o[`hand_${s}`].add(o); return o; });
@@ -85,6 +86,11 @@ export class Vida {
     const t = this.#t, o = k.quadril().add(k.dir(0.27, 0.17, 0)), m = Math.sin(t * 5.3 + p.fase) * 0.004; k.curva('spine_01', 5); k.curva('head', 3 + 2 * Math.sin(t * 0.8 + p.fase)); k.vira('spine_02', 2.5 * Math.sin(t * 1.1 + p.fase));
     for (const [l, s] of [['l', -1], ['r', 1]] as const) k.alcancar(l, o.clone().add(k.dir(-0.055, m * s, s * 0.075)), k.dir(-0.3, -1, s * 0.6), 1, s * 48);
     const c = (p.objeto ??= this.#peca('controle', FORMA.controle)); c.position.copy(k.palma('l')).add(k.palma('r')).multiplyScalar(0.5).add(k.dir(0.01, 0.012, 0)); c.rotation.set(-0.35, p.g.rotation.y, 0.12 * Math.sin(t * 1.1 + p.fase), 'YXZ');
+  }
+  #bancada(p: Pessoa, k: Corpo, c: THREE.Vector3): void { // passatempo na Oficina: as duas mãos numa peça, com pausas para olhar
+    const t = this.#t, s = (t + p.fase * 3) % 17, pensa = s > 11 ? pulso(s - 11, 4.5, 0.8) : 0, w = Math.min(1, p.desde / 0.8) * (1 - pensa); k.curva('spine_01', 7 + 5 * w); k.curva('spine_02', 5); k.curva('neck_01', 6); k.curva('head', 12 * w + 3); k.vira('head', 7 * Math.sin(t * 0.5 + p.fase) * (0.3 + pensa));
+    k.alcancar('l', c.clone().add(k.dir(-0.075, 0.055 + 0.004 * Math.sin(t * 1.9), -0.075)), k.dir(-0.35, -1, -0.7), w, -70); k.alcancar('r', c.clone().add(k.dir(-0.085 + 0.022 * Math.sin(t * 2.3 + p.fase), 0.065 + 0.014 * Math.sin(t * 3.7), 0.07 + 0.02 * Math.sin(t * 1.4))), k.dir(-0.35, -1, 0.7), w, 70);
+    if (pensa > 0.02) k.alcancar('r', k.boca().add(k.dir(0.035, -0.135, 0.03)), k.dir(0.35, -1, 0.45), pensa, 40);
   }
   #xadrez(p: Pessoa, k: Corpo, lado: 0 | 1): void { // cada um na sua vez inclina e muda uma peça de casa
     const t = this.#t, vez = (t % 22) - (lado ? 11 : 0), s = vez - 4, [a, b] = LANCE[lado], par = Math.floor(t / 22) % 2 === 1, de = casa(par ? b : a), ate = casa(par ? a : b), leva = entre(s, 1.7, 2.6); k.curva('spine_01', 8); k.curva('neck_01', 8); k.curva('head', 14 + 2 * Math.sin(t * 0.7 + p.fase));

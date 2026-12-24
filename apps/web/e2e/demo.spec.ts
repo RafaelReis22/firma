@@ -27,6 +27,34 @@ test('a cena baixa em levas: prédio, quem está presente e, por fim, o lazer', 
   expect(pedidos).not.toContain('luz-equipe-noite');
 });
 
+test.describe('Central', () => {
+  test.use({ locale: 'pt-BR' });
+
+  test('abre pela tecla C, acha um agente e sai; o holograma só baixa quando ela abre', async ({ page }) => {
+    test.setTimeout(90_000);
+    const erros: string[] = [], pedacos: string[] = [];
+    page.on('pageerror', (e) => erros.push(String(e)));
+    page.on('request', (r) => { if (/assets\/central-[\w-]+\.js$/.test(r.url())) pedacos.push(r.url()); });
+    await page.goto('');
+    await expect(page.locator('.cena canvas')).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.rodape__central')).toBeVisible();
+    expect(pedacos).toEqual([]);
+    await page.keyboard.press('c');
+    const central = page.getByRole('region', { name: 'Central' }), pedido = central.getByRole('textbox');
+    await expect(pedido).toBeFocused();
+    await expect.poll(() => pedacos.length, { timeout: 20_000 }).toBe(1);
+    await pedido.fill('pagina de pagamento');
+    await pedido.press('Enter');
+    await expect(central.getByRole('status')).toContainText('Página de pagamento:');
+    await expect(central.getByRole('button', { name: 'Ir até a mesa' })).toBeVisible();
+    await expect(page.locator('.faixa')).toBeVisible({ timeout: PRAZO_DA_FAIXA });
+    await page.keyboard.press('Escape');
+    await expect(central).toHaveCount(0);
+    await expect(page.locator('.rodape__central')).toBeFocused();
+    expect(erros).toEqual([]);
+  });
+});
+
 test.describe('no celular, em inglês', () => {
   test.use({ viewport: { width: 390, height: 844 }, locale: 'en-US', hasTouch: true });
 
