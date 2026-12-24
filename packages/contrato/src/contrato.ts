@@ -223,6 +223,8 @@ export interface EstadoEscritorio {
   capacidades: TipoComando[];
   /** Só id e nome: o caminho em disco nunca sai do servidor. */
   projetos: { id: string; nome: string }[];
+  /** Este computador também busca os agentes da nuvem. */
+  nuvem: boolean;
   agentes: Record<string, Agente>;
   /** Os últimos MAX_SAIDAS subagentes que saíram, do mais antigo ao mais novo. */
   saidas: Saida[];
@@ -232,9 +234,13 @@ export function estadoInicial(
   modo: EstadoEscritorio['modo'],
   capacidades: TipoComando[] = [],
   projetos: EstadoEscritorio['projetos'] = [],
+  nuvem = false,
 ): EstadoEscritorio {
-  return { v: VERSAO_CONTRATO, seq: 0, modo, leitura: 'completa', capacidades: modo === 'demo' ? [] : capacidades, projetos, agentes: {}, saidas: [] };
+  return { v: VERSAO_CONTRATO, seq: 0, modo, leitura: 'completa', capacidades: modo === 'demo' ? [] : capacidades, projetos, nuvem, agentes: {}, saidas: [] };
 }
+
+/** Sessão da nuvem tem o nome começado assim. Nenhuma sessão deste computador tem. */
+export const daNuvem = (agenteId: string): boolean => agenteId.startsWith('nuvem-');
 
 export function idAgente(sessaoId: string, agentId?: string | null): string {
   return agentId ? `${sessaoId}:${agentId}` : sessaoId;

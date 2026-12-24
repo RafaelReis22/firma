@@ -14,16 +14,18 @@ flowchart LR
         FIRMA["Firma"]
     end
     DEMO["Demo no GitHub Pages"]
-    NUVEM["Agentes na nuvem<br/>fora da v1"]
+    NUVEM["Agentes na nuvem"]
+    PONTO["Ponto de encontro<br/>opcional"]
     CC -->|grava| DISCO
     DISCO -->|só leitura| FIRMA
     U -->|olha e dá tarefa| FIRMA
     FIRMA -->|"abre claude -p"| CC
     V --> DEMO
-    NUVEM ~~~ FIRMA
+    NUVEM -.->|avisos cifrados| PONTO
+    FIRMA -.->|busca| PONTO
 ```
 
-A nuvem está solta de propósito: na v1 nada a liga à Firma. O demo também não conversa com computador nenhum.
+A nuvem é opcional: sem `npm run nuvem`, nada a liga à Firma (seção 7). O demo também não conversa com computador nenhum.
 
 ## 2. Partes
 
@@ -157,28 +159,38 @@ O motivo de cada uma está na BASE §6.
 | D-20 | encenar reunião | sala de reunião vazia |
 | D-21 | modelo interpretando o pedido | só entende o que está na regra |
 
-## 7. Nuvem, só na v1.1
+## 7. Nuvem
 
-**Nada desta seção existe hoje.**
+Opcional. Só existe para quem rodou `npm run nuvem`. O código está em `apps/nuvem` e em `apps/servidor/src/nuvem/`.
 
 ```mermaid
 flowchart LR
     subgraph ANT["Nuvem da Anthropic"]
         AG["Agente<br/>VÊ: a conversa inteira"]
-        GA["Gancho do plugin<br/>VÊ: um evento por vez<br/>limpa e cifra"]
+        GA["Gancho e mensageiro do plugin<br/>VEEM: um passo por vez<br/>limpam e cifram"]
     end
-    PE["Ponto de encontro<br/>VÊ: quantidade, hora e tamanho"]
+    PE["Ponto de encontro, na Vercel<br/>VÊ: quantidade, hora e tamanho"]
     subgraph MAC2["O computador de quem usa"]
         SV["Servidor<br/>VÊ: o evento já limpo"]
-        TE["Tela<br/>VÊ: o mesmo da v1"]
+        TE["Tela<br/>VÊ: o mesmo de sempre"]
     end
-    AG -.-> GA -.->|cifrado| PE -.->|o servidor busca| SV -.-> TE
+    AG --> GA -->|cifrado| PE -->|o servidor busca| SV --> TE
 ```
 
-- **Quem abre:** só o computador tem a chave privada. Na nuvem fica a pública, que apenas fecha.
-- **Token de envio:** guardado como [segredo de rede](https://code.claude.com/docs/en/cloud-environments), que o agente não lê [F]. Tudo que chega é tratado como hostil e passa por `lerEvento()`.
+| Peça | Faz e limita |
+|---|---|
+| `gancho.ts` | Roda a cada passo. Anota o mínimo num caderno local e sai. Não escreve na saída, não decide nada e sempre termina bem. Fora da nuvem não faz nada |
+| `mensageiro.ts` | Um por sessão. Passa o caderno pelo mesmo normalizador do servidor, junta por 3 s, cifra e entrega. Vai embora depois de 30 min sem passo |
+| `ponto/` | Guarda o último pacote de cada sessão no cache da Vercel, por até 2 h. Não tem a chave que abre |
+| `nuvem.ts` | Busca a cada 3 a 15 s, abre, confere evento por evento e aplica |
+
+- **Quem abre:** só o computador tem a chave privada, em `~/.firma/nuvem.json`. O plugin leva a pública, que apenas fecha. Cada pacote usa uma chave descartável (X25519, HKDF e AES-256-GCM), presa à sessão.
+- **Token de envio:** vai dentro do plugin, então o agente consegue lê-lo. Com ele dá para mandar um aviso falso ou encher o serviço, nunca para ler. O serviço guarda só o resumo dos tokens.
+- **Aviso falso não vira outra coisa:** tudo passa por `lerEvento()`, e sessão da nuvem tem sempre o prefixo `nuvem-`. Ela não se passa por agente deste computador nem por tarefa lançada.
 - **Nenhuma porta se abre no computador:** é ele quem busca.
-- **Os limites dos hooks voltam** (BASE §5): se o usuário negar ou apertar Esc na nuvem, a mão só baixa no próximo evento. A tela precisa marcar esses agentes como leitura menos exata.
+- **Por que ganchos aqui:** a máquina da nuvem não guarda registro nem transcrição que dê para ler. Os limites dos hooks (BASE §5) voltam: se o usuário negar ou apertar Esc, a mão só baixa no próximo passo. O cartão diz isso.
+- **Silêncio:** 5 min sem sinal no meio do trabalho vira "sem sinal"; 35 min, a pessoa vai embora.
+- **Custo:** cabe no plano grátis da Vercel, que pausa em vez de cobrar.
 
 ## 8. Por que a Firma não expõe um servidor MCP
 

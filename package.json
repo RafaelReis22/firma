@@ -24,6 +24,7 @@
     "build:demo": "npm run build:demo -w @firma/web",
     "start": "npm run build && node apps/servidor/src/index.ts",
     "diagnostico": "node apps/servidor/src/diagnostico.ts",
+    "nuvem": "node apps/nuvem/src/preparar.ts",
     "tipos": "npm run tipos --workspaces --if-present",
     "test": "vitest run",
     "test:e2e": "npm run test:e2e -w @firma/web",

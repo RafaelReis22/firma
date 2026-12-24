@@ -14,3 +14,7 @@ __pycache__/
 *.blend1
 packages/cena/modelos/trabalho/
 packages/cena/modelos/materiais/
+
+# Ponto de encontro da nuvem: resumos deste computador e o vínculo com a conta da Vercel
+apps/nuvem/ponto/quem.js
+.vercel/

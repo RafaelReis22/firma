@@ -4,7 +4,7 @@ A ordem pode mudar. O que o produto nunca faz não muda.
 
 ## Hoje
 
-Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista, o cartão, o aviso "precisa de você", os quadros, a daily, "Abrir…", a Central, dar tarefa somente leitura, ler a resposta, parar, e o demo.
+Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista, o cartão, o aviso "precisa de você", os quadros, a daily, "Abrir…", a Central, os agentes da nuvem, dar tarefa somente leitura, ler a resposta, parar, e o demo.
 
 `claude -p` com os argumentos da BASE §10 e uma sessão de terminal já foram vistos funcionando num Mac.
 
@@ -18,13 +18,13 @@ Pronto e com teste: ler as sessões do computador, o escritório em 3D, a lista,
 - Sessão nova aparecer em até 1 s (CA-US01-1): num Mac levou 1,5 s.
 - Que o `.env` de um repositório não é lido por uma tarefa (CA-US05-6).
 - VoiceOver, Safari e Firefox.
+- Agentes da nuvem dentro de uma sessão da nuvem. O caminho inteiro já foi visto num Mac, com o Claude Code 2.1.358, o plugin e a Vercel de verdade: o agente aparece em até 3 s.
 
-## v1.1: enxergar a nuvem
+## v1.1
 
-1. **Agentes da nuvem.** Um plugin envia eventos limpos e cifrados para um ponto de encontro, e o computador busca. Quem hospeda vê quantidade, hora e tamanho, nunca o conteúdo. O desenho está em [arquitetura](arquitetura.md), seção 7.
-2. **Aprovar pela tela** os pedidos das tarefas que a Firma lançou, sempre com clique. Sessão aberta fora dela continua só para ver.
-3. **Uso do plano**, se houver fonte confiável para o número.
-4. **Gravar fitas** do que aconteceu, sem conteúdo de conversa.
+1. **Aprovar pela tela** os pedidos das tarefas que a Firma lançou, sempre com clique. Sessão aberta fora dela continua só para ver.
+2. **Uso do plano**, se houver fonte confiável para o número.
+3. **Gravar fitas** do que aconteceu, sem conteúdo de conversa.
 
 ## v1.2: interagir mais
 

@@ -125,7 +125,7 @@ O que a v1 precisa fazer, para quem, e como saber que ficou pronto.
 
 - **CA-US09-1** [A] Dadas sessões já abertas, quando rodo `npm start` e abro o endereço do terminal, então elas aparecem sem outro passo.
 - **CA-US09-2** [A] Dada a pasta `~/.claude` de mentira, quando a Firma liga, roda e desliga, então nenhum arquivo dela mudou.
-- **CA-US09-3** [A] (limite) Dado nenhum agente, quando abro a tela, então leio "Os agentes que você dispara pelo aplicativo do Claude, na nuvem, ainda não aparecem aqui."
+- **CA-US09-3** [A] (limite) Dado nenhum agente, quando abro a tela, então leio como ligar os agentes da nuvem; com a nuvem ligada, leio que eles também aparecem
 - **CA-US09-4** [A] (erro) Dada a porta 4760 ocupada, quando rodo `npm start`, então ele para com aviso e não troca de porta.
 - **CA-US09-5** [A] (erro) Dado um registro ausente ou desconhecido, quando o servidor liga, então a tela mostra "leitura básica" e segue funcionando.
 

@@ -12,6 +12,7 @@ import { criarLeitor } from './leitor/leitor.ts';
 import { processoVivo } from './leitor/processo.ts';
 import { criarRegistros } from './leitor/registros.ts';
 import { criarNormalizador } from './normalizador/normalizador.ts';
+import { lerConfigDaNuvem } from './nuvem/nuvem.ts';
 
 const pasta = pastaDoClaude();
 const dizer = (texto = '') => console.log(texto);
@@ -71,7 +72,7 @@ function retrato(): void {
   if (arquivos === null) dizer('Leitura básica: não achei a pasta sessions. A Firma usará claude agents --json a cada 5 s.');
   else if (estranhos.length > 0 && abertas.length === 0) dizer('Leitura básica: há sessões abertas, mas não entendi nenhum registro. A Firma usará claude agents --json a cada 5 s.');
   else dizer(`Leitura completa: ${abertas.length === 0 ? 'nenhuma sessão aberta agora. Abra o Claude Code e rode de novo' : quantos(abertas.length, 'sessão aberta', 'sessões abertas')}.`);
-  dizer('Agentes que rodam na nuvem não aparecem aqui.');
+  dizer(lerConfigDaNuvem() ? 'Nuvem ligada. Este diagnóstico só confere os agentes deste computador.' : 'Nuvem desligada. Para ver os agentes de lá, rode "npm run nuvem".');
 }
 
 async function acompanhar(segundos: number): Promise<void> {

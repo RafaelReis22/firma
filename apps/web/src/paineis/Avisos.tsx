@@ -26,7 +26,7 @@ export function TelaVazia() {
     <section className="vazio">
       <h2 className="vazio__titulo">{t.vazioTitulo}</h2>
       <p>{t.vazioComo}</p>
-      <p>{t.vazioNuvem}</p>
+      <p>{estado.nuvem ? t.vazioComNuvem : t.vazioNuvem}</p>
     </section>
   );
 }
